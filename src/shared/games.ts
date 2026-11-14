@@ -31,6 +31,15 @@ export const GAMES: readonly GameInfo[] = [
     status: 'beschikbaar',
   },
   {
+    id: 'rummikub',
+    name: 'Rummikub',
+    description: 'Scoreblok per ronde: kies wie uitging, vul de stenen van de anderen in. Maximaal 10 rondes.',
+    icon: '🀄',
+    kind: 'algemeen',
+    color: '#d6453d',
+    status: 'beschikbaar',
+  },
+  {
     id: 'sushi-go',
     name: 'Sushi Go!',
     description: 'Kaarten tellen per ronde; maki, pudding en sets worden uitgerekend.',

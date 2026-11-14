@@ -1,0 +1,188 @@
+/* Rummikub — rustig scoreblokje: tabel met rondes, invoer per ronde */
+
+.wrap.rk-wide {
+  max-width: 1100px;
+}
+
+.rk {
+  --rk-red: #d6453d;
+  --rk-blue: #2f6fd1;
+  --rk-gold: #e8a51a;
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .rk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  }
+}
+
+/* ---------- Tabel ---------- */
+.rk-sheet {
+  padding: 0;
+  overflow: hidden;
+}
+
+.rk-scroll {
+  overflow-x: auto;
+}
+
+.rk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-table th,
+.rk-table td {
+  padding: 9px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.rk-table td + td,
+.rk-table th + th,
+.rk-table tbody th + td,
+.rk-table tfoot th + td {
+  border-left: 1px solid var(--border);
+}
+
+.rk-corner,
+.rk-table tbody th,
+.rk-table tfoot th {
+  width: 4.2em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.rk-name {
+  font-weight: 800;
+  white-space: nowrap;
+  border-bottom: 3px solid var(--rk-blue) !important;
+}
+
+.rk-name:nth-child(3n + 3) {
+  border-bottom-color: var(--rk-red) !important;
+}
+
+.rk-name:nth-child(3n + 4) {
+  border-bottom-color: var(--rk-gold) !important;
+}
+
+.rk-name.lead::before {
+  content: '👑 ';
+}
+
+.rk-row.filled {
+  cursor: pointer;
+}
+
+.rk-row.filled:hover > * {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.rk-row.next > * {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.rk-row.editing > * {
+  background: color-mix(in srgb, var(--rk-gold) 18%, transparent);
+}
+
+.rk-row td {
+  height: 40px;
+}
+
+.rk-row td.neg {
+  color: var(--rk-red);
+}
+
+.rk-row td.win {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.rk-total th,
+.rk-total td {
+  border-top: 2px solid var(--text);
+  border-bottom: none;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.rk-total td.lead {
+  background: color-mix(in srgb, var(--leader) 28%, transparent);
+}
+
+/* ---------- Invoer ---------- */
+.rk-entry h2 {
+  margin: 0 0 2px;
+}
+
+.rk-hint {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+
+.rk-players {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rk-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 56px;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-pick {
+  justify-content: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.rk-player.winner .rk-pick {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.rk-player input {
+  text-align: center;
+}
+
+.rk-out {
+  text-align: center;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.rk-pv {
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.rk-done {
+  display: block;
+}
+
+.rk-player input {
+  -moz-appearance: textfield;
+}
+
+.rk-player input::-webkit-outer-spin-button,
+.rk-player input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
