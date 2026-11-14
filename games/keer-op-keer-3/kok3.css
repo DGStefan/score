@@ -910,3 +910,36 @@
 .kok3-dslot.on .gem-fill {
   fill: #e9e1fb;
 }
+
+/* Twee rijen kolombonussen onder het blad: klein en dicht op elkaar, zoals op papier */
+.kok3-sheet .kok3-bonus.colbonus {
+  aspect-ratio: auto;
+  height: clamp(26px, 3.4vw, 40px);
+  width: clamp(26px, 3.4vw, 40px);
+  justify-self: center;
+  font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+}
+
+.kok3-sheet .kok3-bonus.colbonus.row-a {
+  margin-top: 6px;
+  margin-bottom: -6px;
+}
+
+.kok3-sheet .kok3-bonus.colbonus.row-b {
+  margin-top: -6px;
+}
+
+.kok3-sheet .kok3-bonus.colbonus .kok3-ico {
+  inset: 20%;
+}
+
+/* Einde pas-balk: de twee kruisjes direct naast de laatste ruit */
+.kok3-pass-fields li:last-child .kok3-pass-end {
+  justify-self: start !important;
+  margin-left: -6px;
+  gap: 2px;
+}
+
+.kok3-pass-end .kok3-bonus {
+  width: 30px;
+}

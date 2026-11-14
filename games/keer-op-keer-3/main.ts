@@ -334,14 +334,14 @@ function playView(s: Kok3State): HTMLElement {
     grid.append(spacer());
     COLUMN_BONUS.forEach((pair, col) => {
       const complete = isColumnComplete(layout, sheet, col);
-      grid.append(
-        bonusBox(s, sheet, pair[which], {
-          key: which === 0 ? `kol-${col}` : `kol-${col}-wit`,
-          first: which === 0,
-          won: complete,
-          label: `Kolom ${layout.columnLabels[col] ?? ''}`,
-        }),
-      );
+      const box = bonusBox(s, sheet, pair[which], {
+        key: which === 0 ? `kol-${col}` : `kol-${col}-wit`,
+        first: which === 0,
+        won: complete,
+        label: `Kolom ${layout.columnLabels[col] ?? ''}`,
+      });
+      box.classList.add('colbonus', which === 0 ? 'row-a' : 'row-b');
+      grid.append(box);
     });
     grid.append(spacer());
   });
