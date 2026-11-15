@@ -58,6 +58,15 @@ export const GAMES: readonly GameInfo[] = [
     status: 'beschikbaar',
   },
   {
+    id: 'qwixx-bonus',
+    name: 'Qwixx Bonus',
+    description: 'Variant A (bonusbalk met kettingreacties) of B (vijf bonussen). De app voert de bonuskruisjes zelf uit.',
+    icon: '🎲',
+    kind: 'dobbel',
+    color: '#2c6cc4',
+    status: 'beschikbaar',
+  },
+  {
     id: 'keer-op-keer-2',
     name: 'Keer op Keer 2',
     description: 'Met speciale dobbelsteen, bommen, harten en rijen P–V. Alles wordt meegeteld.',
