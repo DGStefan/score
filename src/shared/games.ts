@@ -67,6 +67,15 @@ export const GAMES: readonly GameInfo[] = [
     status: 'beschikbaar',
   },
   {
+    id: 'qwixx-mixx',
+    name: 'Qwixx Mixx',
+    description: 'Kant A: kleuren door elkaar. Kant B: getallen door elkaar. Verder gewone Qwixx-regels.',
+    icon: '🔀',
+    kind: 'dobbel',
+    color: '#e8b200',
+    status: 'beschikbaar',
+  },
+  {
     id: 'keer-op-keer-2',
     name: 'Keer op Keer 2',
     description: 'Met speciale dobbelsteen, bommen, harten en rijen P–V. Alles wordt meegeteld.',

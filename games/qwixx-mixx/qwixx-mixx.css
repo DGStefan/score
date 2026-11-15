@@ -1,0 +1,36 @@
+/* Qwixx Mixx — bouwt voort op qwixx.css */
+
+/* Kant A: elk vakje zijn eigen kleur; de rij-achtergrond loopt mee per blok */
+.qm-row.mixed {
+  background: #f4f1ea;
+  box-shadow: inset 0 0 0 2px var(--row);
+}
+
+.qm-row.mixed .qx-cell {
+  box-shadow: 0 0 0 3px var(--row), inset 0 -2px 0 rgb(0 0 0 / 0.08);
+}
+
+.qm-row.mixed .qx-row-score {
+  box-shadow: inset 0 0 0 3px var(--row);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .qm-row.mixed {
+    background: #2c2a26;
+  }
+}
+
+:root[data-theme='dark'] .qm-row.mixed {
+  background: #2c2a26;
+}
+
+.qm-hint {
+  display: block;
+}
+
+/* Slot in de kleur van de rij (de steen die uit het spel gaat) */
+.qm-row.mixed .qx-lock {
+  background: var(--row);
+  color: #fff;
+  border-radius: 50%;
+}
