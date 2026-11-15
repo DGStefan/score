@@ -1,6 +1,7 @@
 import { confetti } from '@shared/confetti';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { enableActionDrawer } from '@shared/drawer';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton, type Rules } from '@shared/rules';
@@ -95,6 +96,7 @@ const RULES: Rules = {
 };
 
 initPage({ root: '../../', keepAwake: true });
+enableActionDrawer();
 
 const app = mount('#app');
 let state: QbState | null = store.load();
@@ -375,7 +377,7 @@ function playView(s: QbState): HTMLElement {
 
   return h(
     'div',
-    { class: 'qx' },
+    { class: `qx drawer-scope qb-${s.variant.toLowerCase()}` },
     h(
       'div',
       { class: 'topbar' },

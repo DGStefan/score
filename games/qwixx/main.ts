@@ -2,6 +2,7 @@ import { confetti } from '@shared/confetti';
 import { dicePanel, pipFaces, type DieSpec } from '@shared/dice';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { enableActionDrawer } from '@shared/drawer';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton } from '@shared/rules';
@@ -45,6 +46,7 @@ const store = sessionStore<QwixxState>(GAME_ID, VERSION);
 const LAST_KEY = `spel:${GAME_ID}:speler`;
 
 initPage({ root: '../../', keepAwake: true });
+enableActionDrawer();
 
 const app = mount('#app');
 let state: QwixxState | null = store.load();
@@ -253,7 +255,7 @@ function playView(s: QwixxState): HTMLElement {
 
   return h(
     'div',
-    { class: 'qx' },
+    { class: 'qx drawer-scope' },
     h(
       'div',
       { class: 'topbar' },

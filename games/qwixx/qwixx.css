@@ -273,3 +273,147 @@
     animation: none;
   }
 }
+
+/* ---------- Liggend: blad zo groot als de hoogte toelaat ---------- */
+@media (orientation: landscape) and (max-height: 900px) {
+  .qx {
+    --qx-reserve: 175px; /* kop + misworpen/telling + marges */
+    max-width: min(100%, calc((100dvh - var(--qx-reserve)) * 3.1));
+    margin-inline: auto;
+  }
+
+  .qx .topbar {
+    margin-bottom: 8px;
+  }
+
+  .qx-tip {
+    display: none !important;
+  }
+
+  .qx-sheet {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .qx-row {
+    min-width: 0;
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .qx-cells {
+    gap: 4px;
+  }
+
+  .qx-row-score {
+    min-height: 0;
+  }
+
+  .qx-bottom {
+    margin-top: 8px;
+    padding-block: 8px;
+  }
+
+  /* Ruimte voor het handvat van de knoppenlade */
+  .qx {
+    padding-bottom: 26px;
+  }
+}
+
+/* ---------- Telefoon liggend: alles compacter ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .qx {
+    --qx-reserve: 118px;
+    max-width: min(100%, calc((100dvh - var(--qx-reserve)) * 3.55));
+    padding-bottom: 18px;
+  }
+
+  .wrap:has(.qx) {
+    padding-top: 6px;
+    padding-bottom: 0;
+  }
+
+  .qx .topbar {
+    margin-bottom: 4px;
+  }
+
+  .qx .topbar h1 {
+    font-size: 1.05rem;
+  }
+
+  .qx .topbar .btn,
+  .qx .topbar button {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 4px 8px;
+  }
+
+  .qx-sheet {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .qx-row {
+    grid-template-columns: 1fr 40px;
+    padding: 3px;
+    gap: 4px;
+    border-radius: 9px;
+  }
+
+  .qx-cells {
+    gap: 3px;
+  }
+
+  .qx-cell,
+  .qx-lock {
+    border-radius: 7px;
+  }
+
+  .qx-row-score small {
+    display: none;
+  }
+
+  .qx-row-score strong {
+    font-size: 1.05rem;
+  }
+
+  .qx-bottom {
+    margin-top: 4px;
+    padding: 4px 8px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qx-penalties {
+    gap: 6px;
+  }
+
+  .qx-label small {
+    display: none;
+  }
+
+  .qx-penalty {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+  }
+
+  .qx-summary {
+    gap: 3px;
+    margin-left: auto;
+  }
+
+  .qx-sum-box {
+    min-width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .qx-sum-box.total {
+    min-width: 46px;
+    font-size: 1.1rem;
+  }
+}

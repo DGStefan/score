@@ -203,3 +203,89 @@
 .qb-pending .row {
   margin-top: 8px;
 }
+
+@media (orientation: landscape) and (max-height: 900px) {
+  .qx.qb-a {
+    --qx-reserve: 235px;
+  }
+
+  .qx.qb-b {
+    --qx-reserve: 250px;
+  }
+
+  .qb-bar {
+    margin-top: 8px;
+    padding: 6px 8px;
+    gap: 3px;
+  }
+
+  .qb-slot {
+    flex-basis: 26px;
+    max-width: 40px;
+  }
+
+  .qb-legend {
+    margin-top: 8px;
+    padding: 6px;
+    gap: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .qb-leg {
+    grid-template-columns: 28px 1fr;
+    padding: 4px 6px;
+  }
+
+  .qb-leg small {
+    display: none;
+  }
+
+  .qb-leg-shape {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .qx.qb-a {
+    --qx-reserve: 190px;
+  }
+
+  .qx.qb-b {
+    --qx-reserve: 190px;
+  }
+
+  .qb-bar {
+    margin-top: 4px;
+    padding: 3px 6px;
+  }
+
+  .qb-slot {
+    flex-basis: 20px;
+    max-width: 28px;
+    border-width: 1.5px;
+    border-radius: 6px;
+  }
+
+  .qb-arrow {
+    font-size: 0.7rem;
+  }
+
+  .qb-legend {
+    margin-top: 4px;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .qb-leg {
+    grid-template-columns: 22px 1fr;
+    gap: 4px;
+    padding: 2px 4px;
+    font-size: 0.75rem;
+  }
+
+  .qb-leg-shape {
+    width: 20px;
+    height: 20px;
+  }
+}
