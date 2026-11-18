@@ -2,6 +2,7 @@ import { confetti } from '@shared/confetti';
 import { dicePanel, type DieFace, type DieSpec } from '@shared/dice';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton } from '@shared/rules';
@@ -862,16 +863,17 @@ function diceCard(): HTMLElement {
 /* Afronden                                                            */
 /* ------------------------------------------------------------------ */
 
-function finishGame(s: Kok3State): void {
+async function finishGame(s: Kok3State): Promise<void> {
   const st = status(sheetOf(s));
-  if (!confirm(`Blad afronden met ${st.chipsDropped} van de ${X_CHIPS} X-chips kwijt en opslaan bij "Gespeeld"?`)) return;
+  const won = await askFinish(`Blad afronden met ${st.chipsDropped} van de ${X_CHIPS} X-chips kwijt en opslaan bij "Gespeeld"?`);
+  if (won === null) return;
   const name = s.player || 'Ik';
-  addHistory({ gameId: GAME_ID, title: 'Keer op Keer 3', players: [{ name, score: st.chipsDropped }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: 'Keer op Keer 3', players: [{ name, score: st.chipsDropped }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   render();
-  if (st.chipsDropped >= X_CHIPS) confetti();
-  toast(`${st.chipsDropped} X-chips kwijt · opgeslagen`);
+  if (st.chipsDropped >= X_CHIPS || won) confetti();
+  toast(`${st.chipsDropped} X-chips kwijt · opgeslagen${won ? ' · gewonnen 🏆' : ''}`);
 }
 
 function clearGame(): void {

@@ -1,6 +1,7 @@
 import { confetti } from '@shared/confetti';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton } from '@shared/rules';
@@ -722,21 +723,23 @@ function scoreBar(m: Mountain, s: TrekState): HTMLElement {
 /* Afronden                                                            */
 /* ------------------------------------------------------------------ */
 
-function finishGame(m: Mountain, s: TrekState): void {
+async function finishGame(m: Mountain, s: TrekState): Promise<void> {
   const sc = score(m, s.sheet);
   const extra = sc.orphans > 0 ? `\n${sc.orphans} losse rondjes tellen als doodshoofd.` : '';
-  if (!confirm(`Berg afronden met ${fmt(sc.total)} punten en opslaan bij "Gespeeld"?${extra}`)) return;
+  const won = await askFinish(`Berg afronden met ${fmt(sc.total)} punten en opslaan bij "Gespeeld"?${extra}`);
+  if (won === null) return;
   const name = s.player || 'Ik';
   const record = readJSON<number | null>(recordKey(m.id), null);
   const isRecord = record === null || sc.total > record;
   if (isRecord) writeJSON(recordKey(m.id), sc.total);
-  addHistory({ gameId: GAME_ID, title: `Trek 12 · ${m.name}`, players: [{ name, score: sc.total }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: `Trek 12 · ${m.name}`, players: [{ name, score: sc.total }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   selection = [];
   render();
-  if (sc.total >= m.summit || isRecord) confetti();
+  if (sc.total >= m.summit || isRecord || won) confetti();
   const msgs = [`${fmt(sc.total)} punten opgeslagen`];
+  if (won) msgs.push('gewonnen 🏆');
   if (sc.total >= m.summit) msgs.push('top bereikt ⭐');
   if (isRecord && record !== null) msgs.push('nieuw record 🏆');
   toast(msgs.join(' · '), 4000);

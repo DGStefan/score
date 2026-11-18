@@ -4,6 +4,7 @@ import '@fontsource/fredoka/latin-700.css';
 import { confetti } from '@shared/confetti';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { sessionStore } from '@shared/session';
@@ -384,16 +385,17 @@ function totalView(s: SushiState): HTMLElement {
   );
 }
 
-function finishGame(s: SushiState): void {
+async function finishGame(s: SushiState): Promise<void> {
   const total = grandTotal(s);
-  if (!confirm(`Scorekaart afronden met ${total} punten en opslaan bij "Gespeeld"?`)) return;
+  const won = await askFinish(`Scorekaart afronden met ${total} punten en opslaan bij "Gespeeld"?`);
+  if (won === null) return;
   const name = s.player || 'Ik';
-  addHistory({ gameId: GAME_ID, title: 'Sushi Go!', players: [{ name, score: total }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: 'Sushi Go!', players: [{ name, score: total }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   render();
-  confetti();
-  toast(`${total} punten opgeslagen`);
+  if (won) confetti();
+  toast(`${total} punten opgeslagen${won ? ' · gewonnen 🏆' : ''}`);
 }
 
 function clearGame(): void {

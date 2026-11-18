@@ -1,6 +1,7 @@
 import { confetti } from '@shared/confetti';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton } from '@shared/rules';
@@ -833,16 +834,17 @@ function sidePanel(s: TsState): HTMLElement {
 /* Afronden                                                            */
 /* ------------------------------------------------------------------ */
 
-function finishGame(s: TsState): void {
+async function finishGame(s: TsState): Promise<void> {
   const sc = score(s);
-  if (!confirm(`Afronden met ${sc.total} punten en opslaan bij "Gespeeld"?`)) return;
+  const won = await askFinish(`Afronden met ${sc.total} punten en opslaan bij "Gespeeld"?`);
+  if (won === null) return;
   const name = s.player || 'Ik';
-  addHistory({ gameId: GAME_ID, title: 'Three Sisters', players: [{ name, score: sc.total }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: 'Three Sisters', players: [{ name, score: sc.total }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   render();
-  confetti();
-  toast(`${sc.total} punten opgeslagen`);
+  if (won) confetti();
+  toast(`${sc.total} punten opgeslagen${won ? ' · gewonnen 🏆' : ''}`);
 }
 
 function clearGame(): void {

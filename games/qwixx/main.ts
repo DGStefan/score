@@ -2,6 +2,7 @@ import { confetti } from '@shared/confetti';
 import { dicePanel, pipFaces, type DieSpec } from '@shared/dice';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { enableActionDrawer } from '@shared/drawer';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
@@ -360,16 +361,17 @@ function diceCard(s: QwixxState): HTMLElement {
 /* Afronden                                                            */
 /* ------------------------------------------------------------------ */
 
-function finishGame(s: QwixxState): void {
+async function finishGame(s: QwixxState): Promise<void> {
   const total = score(sheetOf(s)).total;
-  if (!confirm(`Blad afronden met ${formatScore(total)} punten en opslaan bij "Gespeeld"?`)) return;
+  const won = await askFinish(`Blad afronden met ${formatScore(total)} punten en opslaan bij "Gespeeld"?`);
+  if (won === null) return;
   const name = s.player || 'Ik';
-  addHistory({ gameId: GAME_ID, title: 'Qwixx', players: [{ name, score: total }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: 'Qwixx', players: [{ name, score: total }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   render();
-  confetti();
-  toast(`${formatScore(total)} punten opgeslagen`);
+  if (won) confetti();
+  toast(`${formatScore(total)} punten opgeslagen${won ? ' · gewonnen 🏆' : ''}`);
 }
 
 function clearGame(): void {

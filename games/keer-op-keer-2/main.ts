@@ -2,6 +2,7 @@ import { confetti } from '@shared/confetti';
 import { dicePanel, type DieFace, type DieSpec } from '@shared/dice';
 import { h, mount, toast } from '@shared/dom';
 import { addHistory } from '@shared/history';
+import { askFinish } from '@shared/finish';
 import { initPage } from '@shared/page';
 import { getRecentPlayers, rememberPlayers } from '@shared/players';
 import { rulesButton } from '@shared/rules';
@@ -527,16 +528,17 @@ function diceCard(): HTMLElement {
 /* Afronden                                                            */
 /* ------------------------------------------------------------------ */
 
-function finishGame(s: Kok2State): void {
+async function finishGame(s: Kok2State): Promise<void> {
   const total = score2(sheetOf(s)).total;
-  if (!confirm(`Blad afronden met ${formatScore(total)} punten en opslaan bij "Gespeeld"?`)) return;
+  const won = await askFinish(`Blad afronden met ${formatScore(total)} punten en opslaan bij "Gespeeld"?`);
+  if (won === null) return;
   const name = s.player || 'Ik';
-  addHistory({ gameId: GAME_ID, title: 'Keer op Keer 2', players: [{ name, score: total }], winners: [name] });
+  addHistory({ gameId: GAME_ID, title: 'Keer op Keer 2', players: [{ name, score: total }], winners: won ? [name] : [], won });
   store.clear();
   state = null;
   render();
-  confetti();
-  toast(`${formatScore(total)} punten opgeslagen`);
+  if (won) confetti();
+  toast(`${formatScore(total)} punten opgeslagen${won ? ' · gewonnen 🏆' : ''}`);
 }
 
 function clearGame(): void {

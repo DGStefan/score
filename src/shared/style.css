@@ -1640,3 +1640,72 @@ details.log ol {
     pointer-events: none;
   }
 }
+
+/* ---------- Gewonnen: prijs in het overzicht ---------- */
+.history-item.won {
+  border-color: color-mix(in srgb, var(--leader) 55%, var(--border));
+  background: color-mix(in srgb, var(--leader) 9%, var(--surface));
+}
+
+.history-item .game-icon {
+  position: relative;
+}
+
+.history-prize {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--leader) 70%, var(--surface)), 0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+/* ---------- Afronden-dialoog ---------- */
+.finish-dialog {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.finish-dialog .rules-body p {
+  white-space: pre-line;
+}
+
+.finish-q {
+  margin-top: 14px !important;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.finish-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.finish-choices button {
+  min-height: 64px;
+  font-weight: 800;
+}
+
+.finish-won {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.finish-cup {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.finish-cancel {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}

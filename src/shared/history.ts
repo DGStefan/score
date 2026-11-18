@@ -14,6 +14,8 @@ export interface HistoryEntry {
   finishedAt: string; // ISO-datum
   players: PlayerResult[];
   winners: string[];
+  /** Solospel: zelf aangegeven of je hebt gewonnen (ontbreekt bij oude potjes). */
+  won?: boolean;
 }
 
 const KEY = 'geschiedenis';
@@ -27,6 +29,12 @@ export function addHistory(entry: Omit<HistoryEntry, 'id' | 'finishedAt'>): Hist
   const full: HistoryEntry = { ...entry, id: uid(), finishedAt: new Date().toISOString() };
   writeJSON(KEY, [full, ...getHistory()].slice(0, MAX_ENTRIES));
   return full;
+}
+
+/** Heeft deze speler het potje gewonnen? Bij een solo-blad telt alleen wat je zelf aangaf. */
+export function isWinner(entry: HistoryEntry, name: string): boolean {
+  if (entry.players.length === 1) return entry.won === true;
+  return entry.winners.includes(name);
 }
 
 export function removeHistory(id: string): void {

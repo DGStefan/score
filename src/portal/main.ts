@@ -1,6 +1,6 @@
 import { h, mount } from '@shared/dom';
 import { GAMES, KIND_LABELS, gameById, type GameInfo, type GameKind } from '@shared/games';
-import { clearHistory, getHistory, removeHistory, type HistoryEntry } from '@shared/history';
+import { clearHistory, getHistory, isWinner, removeHistory, type HistoryEntry } from '@shared/history';
 import { initPage } from '@shared/page';
 import { readJSON, writeJSON } from '@shared/storage';
 import { getTheme, setTheme, type Theme } from '@shared/theme';
@@ -240,8 +240,13 @@ function historyItem(entry: HistoryEntry): HTMLElement {
   const title = entry.title || game?.name || entry.gameId;
   return h(
     'li',
-    { class: 'history-item', style: gameStyle(game) },
-    h('span', { class: 'game-icon small' }, game?.icon ?? '🎯'),
+    { class: `history-item${entry.won ? ' won' : ''}`, style: gameStyle(game) },
+    h(
+      'span',
+      { class: 'game-icon small' },
+      game?.icon ?? '🎯',
+      entry.won ? h('span', { class: 'history-prize', title: 'Gewonnen', 'aria-label': 'Gewonnen' }, '🏆') : null,
+    ),
     h(
       'div',
       { class: 'history-body' },
@@ -258,8 +263,8 @@ function historyItem(entry: HistoryEntry): HTMLElement {
         sorted.map((p) =>
           h(
             'span',
-            { class: `score-chip${entry.winners.includes(p.name) ? ' winner' : ''}` },
-            entry.winners.includes(p.name) ? '🏆 ' : null,
+            { class: `score-chip${isWinner(entry, p.name) ? ' winner' : ''}` },
+            isWinner(entry, p.name) ? '🏆 ' : null,
             `${p.name} `,
             h('b', null, String(p.score)),
           ),
