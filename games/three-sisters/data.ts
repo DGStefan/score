@@ -342,8 +342,8 @@ export const SHED: ShedItem[] = [
   { id: 'wheelbarrow', name: 'Kruiwagen', boxes: 2, points: 3, text: '+1 📦 na schuuractie', rect: [666, 568, 196, 182] },
   { id: 'mulch', name: 'Mulch', boxes: 1, points: 1, text: '2 vaste planten i.p.v. rondel', rect: [872, 568, 182, 182] },
   { id: 'tractor', name: 'Nieuwe tractor', boxes: 6, points: 18, text: '', rect: [458, 770, 200, 160] },
-  { id: 'carving', name: 'Snijset', boxes: 3, points: 0, text: '1 pt per pompoen in langste rij', rect: [660, 770, 270, 160] },
-  { id: 'seeder', name: 'Zaaier', boxes: 4, points: 2, text: 'Planten: tot 3 gewassen', rect: [932, 770, 135, 160] },
+  { id: 'carving', name: 'Snijset', boxes: 3, points: 0, text: '1 pt per pompoen in langste rij', rect: [655, 770, 235, 160] },
+  { id: 'seeder', name: 'Zaaier', boxes: 4, points: 2, text: 'Planten: tot 3 gewassen', rect: [890, 770, 177, 160] },
 ];
 
 export const FRUIT_BOWL_POINTS = [0, 1, 4, 7, 10];

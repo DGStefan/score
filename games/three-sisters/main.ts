@@ -733,7 +733,7 @@ function yardBoard(s: TsState): HTMLElement {
         'button',
         {
           type: 'button',
-          class: `ts-shed${v >= item.boxes ? ' done' : ''}`,
+          class: `ts-shed ts-shed-${item.id}${v >= item.boxes ? ' done' : ''}`,
           style: place(item.rect, W, H),
           'aria-label': `${item.name}: ${v}/${item.boxes}`,
           onclick: (e: Event) => run(s, growShed(s, item.id as ShedId), e.currentTarget as Element),

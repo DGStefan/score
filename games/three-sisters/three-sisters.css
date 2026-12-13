@@ -677,55 +677,75 @@
   filter: drop-shadow(0 0 0.2cqw #fff) drop-shadow(0 0 0.35cqw rgb(255 255 255 / 0.9));
 }
 
+/* Schuur: geen kaartjes, tekst met een lichte gloed direct op het hout (zoals op het blad) */
 .ts-shed {
+  --halo: 0 0 0.25cqw #fffbea, 0 0 0.25cqw #fffbea, 0 0 0.6cqw #fffbea, 0 0 1cqw rgb(255 251 234 / 0.7);
   position: absolute;
   display: flex !important;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6cqw !important;
+  padding: 0.5cqw !important;
   border-radius: 1cqw !important;
+  background: none !important;
+  box-shadow: none !important;
   text-align: center;
 }
 
 .ts-shed:hover {
-  background: rgb(255 255 255 / 0.15) !important;
+  background: rgb(255 255 255 / 0.12) !important;
 }
 
 .ts-shed > b {
-  padding: 0.2cqw 0.8cqw;
-  border-radius: 0.6cqw;
-  background: rgb(255 250 236 / 0.92);
-  font-size: 1.7cqw;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.75cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #2a2116;
+  text-shadow: var(--halo);
 }
 
 .ts-shed > small {
-  padding: 0.1cqw 0.6cqw;
-  border-radius: 0.5cqw;
-  background: rgb(255 250 236 / 0.85);
-  font-size: 1.2cqw;
-  font-weight: 700;
+  max-width: 100%;
+  font-size: 1.25cqw;
+  font-weight: 800;
   line-height: 1.2;
+  color: #2a2116;
+  text-shadow: var(--halo);
+}
+
+.ts-shed > small .ts-crate,
+.ts-shed > small .ts-pt,
+.ts-shed-foot em .ts-pt {
+  filter: drop-shadow(0 0 0.15cqw #fff) drop-shadow(0 0 0.15cqw #fff);
 }
 
 .ts-shed-foot {
   display: flex;
   align-items: center;
-  gap: 0.6cqw;
-  padding: 0.4cqw 0.6cqw;
-  border-radius: 0.8cqw;
-  background: rgb(255 250 236 / 0.85);
+  gap: 0.5cqw;
+}
+
+.ts-shed-foot .ts-boxes {
+  gap: 0.3cqw;
+}
+
+.ts-shed-foot .ts-boxes i {
+  border-width: 0.3cqw;
+  box-shadow: 0 0.15cqw 0.45cqw rgb(0 0 0 / 0.35);
 }
 
 .ts-shed-foot em {
   font-style: normal;
   font-weight: 900;
-  font-size: 1.4cqw;
-  color: #2c56a8;
+  font-size: 1.6cqw;
+  color: #1f4494;
+  text-shadow: var(--halo);
 }
 
-.ts-shed.done .ts-shed-foot {
-  background: #d9f5e3;
+.ts-shed.done .ts-shed-foot .ts-boxes i {
+  border-color: #1a7a3a;
+  box-shadow: 0 0 0 0.25cqw rgb(26 122 58 / 0.35), 0 0.15cqw 0.45cqw rgb(0 0 0 / 0.35);
 }
 
 .ts-final {
@@ -1509,4 +1529,14 @@
 /* Tekening iets zachter, zodat vakjes en iconen er zonder kaartjes bovenuit komen */
 .ts-board > img {
   filter: saturate(0.72) contrast(0.82) brightness(1.1);
+}
+
+.ts-shed-foot em {
+  white-space: nowrap;
+}
+
+/* Nieuwe tractor: 6 vakjes in twee rijen van drie (zoals op het blad) */
+.ts-shed-tractor .ts-shed-foot .ts-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
 }
