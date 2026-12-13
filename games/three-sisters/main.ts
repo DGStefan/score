@@ -164,6 +164,11 @@ function shake(el: Element): void {
   el.classList.add('shake');
 }
 
+/** Tekst met 📦 als rood kratje (zoals op het blad). */
+function goodsText(text: string): (string | HTMLElement)[] {
+  return text.split('📦').flatMap((part, i) => (i === 0 ? [part] : [h('span', { class: 'ts-crate', 'aria-label': 'goederen' }), part])).filter((x) => x !== '');
+}
+
 /** Positie in procenten op een tekening. */
 function place(rect: [number, number, number, number], w: number, hgt: number): string {
   const [x, y, rw, rh] = rect;
@@ -402,7 +407,7 @@ function gardenBoard(s: TsState): HTMLElement {
             else askWater(p.zone, p.pos);
           },
         },
-        h('b', { class: 'ts-goods' }, `${p.goods}📦`),
+        h('b', { class: 'ts-goods' }, String(p.goods), h('span', { class: 'ts-crate' })),
         boxes(p.height, v, { vertical: true, round: (k) => k === p.height - 1 }),
       ),
     );
@@ -441,7 +446,7 @@ function gardenBoard(s: TsState): HTMLElement {
                   'span',
                   { class: `ts-step${k < v ? ' on' : ''}${k === v ? ' next' : ''}${k === p.steps.length - 1 ? ' pts' : ''}` },
                   h('i'),
-                  h('small', null, st.label ?? ''),
+                  h('small', null, goodsText(st.label ?? '')),
                 ),
               )
               .reverse(),
@@ -616,7 +621,7 @@ function yardBoard(s: TsState): HTMLElement {
       h(
         'span',
         { class: 'ts-api-cells' },
-        [...t.cells].map((c, k) => h('span', { class: `ts-cell${c.round ? ' r' : ''}${k < v ? ' on' : ''}${k === v ? ' next' : ''}` }, h('i'), c.label ? h('small', null, c.label) : null)).reverse(),
+        [...t.cells].map((c, k) => h('span', { class: `ts-cell${c.round ? ' r' : ''}${k < v ? ' on' : ''}${k === v ? ' next' : ''}` }, h('i'), c.label ? h('small', null, goodsText(c.label)) : null)).reverse(),
       ),
     );
   };
@@ -670,7 +675,7 @@ function yardBoard(s: TsState): HTMLElement {
           onclick: (e: Event) => run(s, growShed(s, item.id as ShedId), e.currentTarget as Element),
         },
         h('b', null, item.name),
-        item.text ? h('small', null, item.text) : null,
+        item.text ? h('small', null, goodsText(item.text)) : null,
         h(
           'span',
           { class: 'ts-shed-foot' },
@@ -712,7 +717,7 @@ function yardBoard(s: TsState): HTMLElement {
     h(
       'button',
       { type: 'button', class: 'ts-goodsbox', style: place(GOODS_AREA, W, H), onclick: () => openGoods(s) },
-      h('b', null, `📦 ${s.goods}`, h('small', null, ` · ⭐ ${stars} · markt: ${marketRow(s.goods).from}+`)),
+      h('b', null, h('span', { class: 'ts-crate' }), ` ${s.goods}`, h('small', null, ` · ⭐ ${stars} · markt: ${marketRow(s.goods).from}+`)),
       h(
         'span',
         { class: 'ts-grid goods' },
@@ -781,7 +786,7 @@ function sidePanel(s: TsState): HTMLElement {
   const quick = h(
     'div',
     { class: 'ts-quick' },
-    h('button', { type: 'button', onclick: () => run(s, compostAndGoods(s)) }, h('b', null, '+1 🟫 +4 📦'), h('small', null, 'Rondel')),
+    h('button', { type: 'button', onclick: () => run(s, compostAndGoods(s)) }, h('b', null, goodsText('+1 🟫 +4 📦')), h('small', null, 'Rondel')),
     h('button', { type: 'button', onclick: () => run(s, market(s)) }, h('b', null, '🧺 Markt'), h('small', null, `${s.goods} → rij ${marketRow(s.goods).from}+`)),
     h('button', { type: 'button', onclick: () => run(s, rain(s)) }, h('b', null, '🌧️ Regen'), h('small', null, 'Water overal')),
     h('button', { type: 'button', onclick: () => openCompost(s) }, h('b', null, `🟫 ${compostLeft(s)}`), h('small', null, 'Compost')),
