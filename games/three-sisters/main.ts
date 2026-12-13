@@ -107,8 +107,8 @@ function sheetOf(s: TsState): Sheet {
   return sheet;
 }
 
-/** Tablet staand: tuin en erf als twee "pagina's" naast elkaar waar je tussen veegt. */
-const SWIPE = matchMedia('(min-width: 761px) and (max-width: 1099px)');
+/** Tablet (ook mini) en liggende telefoon: tuin en erf als twee "pagina's" naast elkaar waar je tussen veegt. */
+const SWIPE = matchMedia('(min-width: 600px) and (max-width: 1099px)');
 
 function render(): void {
   const prev = app.querySelector<HTMLElement>('.ts-boards');

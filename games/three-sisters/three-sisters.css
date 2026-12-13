@@ -37,7 +37,7 @@
 }
 
 /* Telefoon: blad niet kleiner dan 720px; zijwaarts schuiven */
-@media (max-width: 760px) {
+@media (max-width: 599px) {
   .ts-boards {
     overflow-x: auto;
     margin-inline: -16px;
@@ -57,7 +57,7 @@
 }
 
 /* Tablet staand: veeg tussen tuin en erf (tabjes blijven als wegwijzer) */
-@media (min-width: 761px) and (max-width: 1099px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   .ts-boards {
     grid-auto-flow: column;
     grid-auto-columns: 100%;
