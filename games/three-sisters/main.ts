@@ -140,6 +140,30 @@ function setupSwipe(left: number | null): void {
     },
     { passive: true },
   );
+  // Vangnet: als de browser zelf niet meeschuift (sommige tablets), zelf naar de andere helft springen.
+  let start: { x: number; y: number; left: number } | null = null;
+  boards.addEventListener(
+    'touchstart',
+    (e) => {
+      const t = e.touches[0];
+      start = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY, left: boards.scrollLeft } : null;
+    },
+    { passive: true },
+  );
+  boards.addEventListener(
+    'touchend',
+    (e) => {
+      const t = e.changedTouches[0];
+      if (!start || !t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const moved = Math.abs(boards.scrollLeft - start.left);
+      start = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || moved > 30) return;
+      boards.scrollTo({ left: dx < 0 ? boards.scrollWidth : 0, behavior: 'smooth' });
+    },
+    { passive: true },
+  );
 }
 
 // Draaien van de tablet: opnieuw indelen
