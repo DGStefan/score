@@ -423,8 +423,9 @@ function gardenBoard(s: TsState): HTMLElement {
         pending ? 'button' : 'span',
         {
           ...(pending ? { type: 'button', onclick: (e: Event) => fillPerennial(s, p.between, e.currentTarget as Element) } : {}),
-          class: `ts-flower${both ? ' on' : ''}${pending ? ' pending' : ''}`,
-          style: `${at(p.label, W, H)};--c:${FLOWER_COLORS[p.between]}`,
+          // naam onder het fiche; onderaan de tuin (bij het hek) erboven
+          class: `ts-flower${both ? ' on' : ''}${pending ? ' pending' : ''}${(p.pos[1] + q.pos[1]) / 2 > 900 ? ' up' : ''}`,
+          style: `${at([(p.pos[0] + q.pos[0]) / 2, (p.pos[1] + q.pos[1]) / 2], W, H)};--c:${FLOWER_COLORS[p.between]}`, // precies tussen de twee pompoenen
           title: pending
             ? `Tik om een vakje ${FLOWER_NAMES[p.between]} in te kleuren`
             : `${FLOWER_NAMES[p.between]}: oogst de twee pompoenen ernaast`,

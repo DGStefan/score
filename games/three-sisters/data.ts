@@ -88,7 +88,7 @@ export const UNITS: Unit[] = [
 /** Plek van het zonenummer (tik = zone-paneel). */
 export const ZONE_BADGES: Record<number, [number, number]> = {
   1: [92, 100],
-  2: [334, 96],
+  2: [314, 100],
   3: [996, 92],
   4: [870, 925],
   5: [622, 932],
@@ -165,7 +165,7 @@ export const PERENNIALS: Perennial[] = [
       {},
       { note: 'Perzik oogsten: nog +1 goed (samen 3)', label: '3📦 per perzik' },
       {},
-      { label: '1 pt per fruit' },
+      { label: '1 pt/fruit' },
     ],
   },
   {

@@ -1540,3 +1540,262 @@
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
+
+/* =================================================================== */
+/* Tuin zonder kaartjes: pompoenen, bloemen en vaste planten direct op  */
+/* de tekening, met een lichte gloed zoals de rest van het blad.        */
+/* =================================================================== */
+.ts-board.garden {
+  --halo: 0 0 0.25cqw #fffbea, 0 0 0.25cqw #fffbea, 0 0 0.6cqw #fffbea, 0 0 1cqw rgb(255 251 234 / 0.7);
+  --octagon: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+/* Pompoenen */
+.ts-pumpkin {
+  padding: 0.3cqw !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.ts-pumpkin .ts-boxes {
+  filter: drop-shadow(0 0.15cqw 0.35cqw rgb(0 0 0 / 0.3));
+}
+
+.ts-pumpkin .ts-boxes i {
+  border-width: 0.3cqw;
+  box-shadow: none;
+}
+
+.ts-pumpkin.done .ts-boxes i {
+  border-color: #1a7a3a;
+}
+
+.ts-pumpkin.done .ts-boxes {
+  filter: drop-shadow(0 0 0.4cqw rgb(26 155 91 / 0.8));
+}
+
+.ts-goods {
+  text-shadow: var(--halo);
+}
+
+.ts-goods .ts-crate {
+  filter: drop-shadow(0 0 0.15cqw #fff) drop-shadow(0 0 0.15cqw #fff);
+}
+
+/* Bloemen in de tuin: naam + achthoekig bloemfiche (zoals op het blad) */
+.ts-flower {
+  gap: 0.5cqw;
+  padding: 0.2cqw 0.3cqw !important;
+  border-radius: 1cqw;
+  background: none !important;
+  box-shadow: none;
+  color: #2a2116;
+  font-size: 1.6cqw;
+  text-shadow: var(--halo);
+}
+
+.ts-flower i {
+  display: grid;
+  place-items: center;
+  width: 2.5cqw;
+  height: 2.5cqw;
+  font-size: 1.6cqw;
+  color: #fff;
+  text-shadow: none;
+  background: color-mix(in srgb, var(--c) 85%, #000);
+  clip-path: var(--octagon);
+  filter: drop-shadow(0 0 0.2cqw #fff);
+}
+
+.ts-flower.on {
+  background: none !important;
+  color: color-mix(in srgb, var(--c) 70%, #000);
+}
+
+.ts-flower.on i {
+  color: #fff;
+  background: var(--c);
+  box-shadow: inset 0 0 0 0.3cqw #fff;
+}
+
+.ts-flower.on::after {
+  content: '✓';
+  font-family: system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 1.3cqw;
+  color: #1a7a3a;
+}
+
+/* Vaste planten: geen kaart, achthoekige vakjes op het zandvlak */
+.ts-per {
+  padding: 0.4cqw 0.3cqw !important;
+  background: none !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ts-per.done {
+  background: none !important;
+}
+
+.ts-per .ts-step i {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  background: #3b2f22;
+  clip-path: var(--octagon);
+}
+
+.ts-per .ts-step i::after {
+  content: '';
+  position: absolute;
+  inset: 0.25cqw;
+  background: #fff;
+  clip-path: var(--octagon);
+}
+
+.ts-per .ts-step.on i {
+  background: #3b2f22;
+}
+
+.ts-per .ts-step.on i::after {
+  background:
+    linear-gradient(45deg, transparent 40%, #2a2116 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, #2a2116 40% 60%, transparent 60%),
+    #fff6d8;
+}
+
+.ts-per .ts-step.next i {
+  background: color-mix(in srgb, var(--c) 85%, #000);
+  box-shadow: none;
+}
+
+.ts-per.done .ts-step i {
+  background: #1a7a3a;
+}
+
+.ts-per .ts-per-steps {
+  filter: drop-shadow(0 0.15cqw 0.3cqw rgb(0 0 0 / 0.25));
+}
+
+.ts-per .ts-step small {
+  overflow: visible;
+  font-size: 1.3cqw;
+  font-weight: 800;
+  color: #2a2116;
+  text-shadow: var(--halo);
+}
+
+.ts-per .ts-step.pts small {
+  font-size: 1.7cqw;
+  color: #1f4494;
+}
+
+.ts-per .ts-step small .ts-pt,
+.ts-per .ts-step small .ts-crate {
+  filter: drop-shadow(0 0 0.15cqw #fff) drop-shadow(0 0 0.15cqw #fff);
+}
+
+.ts-per > b {
+  padding-top: 0.3cqw;
+  border-top: none;
+  font-size: 2cqw;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c) 60%, #000);
+  text-shadow: var(--halo);
+}
+
+.ts-per.done > b::after {
+  content: ' ✓';
+  color: #1a7a3a;
+}
+
+/* Bloemen: extra gloed, zodat ze tussen de bloemen op de tekening opvallen */
+.ts-flower {
+  text-shadow: 0 0 0.25cqw #fffbea, 0 0 0.25cqw #fffbea, 0 0 0.5cqw #fffbea, 0 0 0.9cqw #fffbea, 0 0 1.4cqw rgb(255 251 234 / 0.9);
+}
+
+.ts-flower i {
+  filter: drop-shadow(0 0 0.2cqw #fff) drop-shadow(0 0 0.5cqw #fff) drop-shadow(0 0 0.8cqw color-mix(in srgb, var(--c) 70%, #fff));
+}
+
+/* Veldnummers: geen cirkel, maar een donker cijfer met lichte omlijning (zoals op het blad) */
+.ts-zone {
+  width: auto;
+  height: auto;
+  border-radius: 0 !important;
+  background: none;
+  box-shadow: none;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-variant-numeric: lining-nums;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 4.4cqw !important;
+  color: #2a2116 !important;
+  -webkit-text-stroke: 0.08cqw #2a2116;
+  text-shadow:
+    0.2cqw 0 0 #fffbea, -0.2cqw 0 0 #fffbea, 0 0.2cqw 0 #fffbea, 0 -0.2cqw 0 #fffbea,
+    0.14cqw 0.14cqw 0 #fffbea, -0.14cqw 0.14cqw 0 #fffbea, 0.14cqw -0.14cqw 0 #fffbea, -0.14cqw -0.14cqw 0 #fffbea,
+    0 0 0.9cqw #fffbea, 0 0 1.6cqw rgb(255 251 234 / 0.8);
+}
+
+/* Bloemfiche groter en contrastrijker: donkere rand, witte ring, gekleurd hart */
+.ts-flower {
+  font-size: 1.8cqw;
+  gap: 0.6cqw;
+}
+
+.ts-flower i {
+  position: relative;
+  isolation: isolate;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  font-size: 2.2cqw;
+  color: #fff;
+  background: #2a2116;
+  filter: drop-shadow(0 0 0.3cqw #fff) drop-shadow(0 0.2cqw 0.5cqw rgb(0 0 0 / 0.45));
+}
+
+.ts-flower i::before,
+.ts-flower i::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--octagon);
+}
+
+.ts-flower i::before {
+  inset: 0.22cqw;
+  z-index: -2;
+  background: #fff;
+}
+
+.ts-flower i::after {
+  inset: 0.55cqw;
+  z-index: -1;
+  background: var(--c);
+}
+
+.ts-flower.on i {
+  box-shadow: none;
+  background: #1a7a3a;
+}
+
+/* Naam onder (of boven) het fiche; fiche + naam samen in het midden tussen de pompoenen */
+.ts-flower {
+  flex-direction: column;
+  gap: 0.15cqw;
+  translate: -50% -50%;
+  font-size: 1.6cqw;
+  line-height: 1.1;
+}
+
+.ts-flower.up {
+  flex-direction: column-reverse;
+}
+
+.ts-flower.on::after {
+  position: absolute;
+  top: 0;
+  right: -0.6cqw;
+}
