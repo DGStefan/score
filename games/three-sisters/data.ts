@@ -138,7 +138,7 @@ export const PUMPKINS: Pumpkin[] = [
   { zone: 4, height: 3, goods: 3, pos: [1000, 800], between: 'crocus', label: [953, 945] },
   { zone: 4, height: 1, goods: 1, pos: [855, 985], between: 'hydrangea', label: [712, 1018] },
   { zone: 5, height: 2, goods: 1, pos: [535, 965], between: 'tulip', label: [347, 1016] },
-  { zone: 6, height: 4, goods: 3, pos: [235, 950], between: 'hyacinth', label: [89, 936] },
+  { zone: 6, height: 4, goods: 3, pos: [235, 982], between: 'hyacinth', label: [89, 936] },
   { zone: 6, height: 3, goods: 2, pos: [80, 815], between: 'daffodil', label: [77, 698] },
   { zone: 1, height: 4, goods: 3, pos: [80, 455], between: 'crocus', label: [100, 318] },
   { zone: 1, height: 3, goods: 2, pos: [80, 245], between: 'hydrangea', label: [138, 152] },
