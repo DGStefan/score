@@ -55,34 +55,34 @@ export interface Unit {
   rect: [number, number, number, number];
 }
 
-const wide = (zone: number, x: number, y: number): Unit[] => [
-  { zone, rect: [x, y, 120, 112] },
-  { zone, rect: [x + 120, y, 120, 112] },
-];
+/** Perkje rond middenlijn `cx`; zo staan de kolommen in één garden recht onder elkaar. */
+const unit = (zone: number, cx: number, y: number): Unit => ({ zone, rect: [cx - 60, y, 120, 112] });
+const wide = (zone: number, cx: number, y: number): Unit[] => [unit(zone, cx, y), unit(zone, cx + 120, y)];
 
+/* Rijen (bovenkant): boven 192 / 327 / 468, onder 497 / 637 / 777 */
 export const UNITS: Unit[] = [
   // zone 1: drie perkjes onder elkaar
-  { zone: 1, rect: [178, 195, 105, 112] },
-  { zone: 1, rect: [178, 330, 105, 112] },
-  { zone: 1, rect: [178, 470, 105, 112] },
+  unit(1, 235, 192),
+  unit(1, 235, 327),
+  unit(1, 235, 468),
   // zone 2: 2×2 breed + één klein
-  ...wide(2, 333, 192),
-  ...wide(2, 333, 327),
-  { zone: 2, rect: [328, 468, 110, 112] },
+  ...wide(2, 393, 192),
+  ...wide(2, 393, 327),
+  unit(2, 393, 468),
   // zone 3: 2×2 breed
-  ...wide(3, 630, 192),
-  ...wide(3, 630, 327),
+  ...wide(3, 690, 192),
+  ...wide(3, 690, 327),
   // zone 4: drie kleine onder elkaar
-  { zone: 4, rect: [793, 497, 105, 112] },
-  { zone: 4, rect: [793, 637, 105, 112] },
-  { zone: 4, rect: [793, 777, 105, 112] },
+  unit(4, 845, 497),
+  unit(4, 845, 637),
+  unit(4, 845, 777),
   // zone 5: één klein + 2×2 breed
-  { zone: 5, rect: [618, 497, 115, 112] },
-  ...wide(5, 490, 637),
-  ...wide(5, 490, 777),
+  unit(5, 670, 497),
+  ...wide(5, 550, 637),
+  ...wide(5, 550, 777),
   // zone 6: 2×2 breed
-  ...wide(6, 180, 637),
-  ...wide(6, 180, 777),
+  ...wide(6, 235, 637),
+  ...wide(6, 235, 777),
 ];
 
 /** Plek van het zonenummer (tik = zone-paneel). */

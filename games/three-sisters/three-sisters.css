@@ -189,10 +189,14 @@
   position: absolute;
   display: grid;
   /* zoals op het blad: mais = rondje + 3 vierkantjes (rij 1–4), boon = rondje + vierkantje (rij 2–3) */
-  grid-template-columns: 2.6cqw 2.6cqw;
-  grid-template-rows: repeat(4, 2.6cqw);
-  column-gap: 0.5cqw;
-  row-gap: 0.4cqw;
+  /* vakjes vlak op elkaar, met een haarlijntje ertussen (zoals op het blad) */
+  --b: 2.7cqw;
+  --edge: 0.22cqw;
+  --gap: 0.14cqw;
+  --pitch: calc(var(--b) + var(--gap));
+  grid-template-columns: var(--pitch) var(--pitch);
+  grid-template-rows: repeat(4, var(--pitch));
+  gap: 0;
   justify-content: center;
   align-content: center;
 }
@@ -216,7 +220,7 @@
 .ts-crop::before {
   content: '';
   position: absolute;
-  inset: -0.6cqw -0.3cqw;
+  inset: -0.6cqw -0.15cqw;
   border-radius: 1cqw;
 }
 
@@ -225,12 +229,20 @@
 }
 
 .ts-crop .ts-boxes.v {
-  gap: 0.4cqw;
+  gap: 0;
+  filter: drop-shadow(0 0.15cqw 0.35cqw rgb(0 0 0 / 0.28));
 }
 
 .ts-crop .ts-boxes i {
-  width: 2.6cqw;
-  height: 2.6cqw;
+  width: var(--b);
+  height: var(--b);
+  border-width: var(--edge);
+  border-radius: 0.25cqw;
+  box-shadow: none;
+}
+
+.ts-crop .ts-boxes i + i {
+  margin-top: var(--gap);
 }
 
 .ts-crop.bean.wait .ts-boxes {
@@ -239,6 +251,10 @@
 
 .ts-crop.done .ts-boxes i {
   border-color: #1a7a3a;
+}
+
+.ts-board {
+  --rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M6.5 16 3 28l4.5-2.2L10 29.5l3-11z' fill='%231f4494'/%3E%3Cpath d='M17.5 16 21 28l-4.5-2.2L14 29.5l-3-11z' fill='%231f4494'/%3E%3Cpolygon points='12.00,0.00 14.14,1.64 16.77,1.09 17.99,3.49 20.60,4.14 20.65,6.83 22.72,8.55 21.60,11.00 22.72,13.45 20.65,15.17 20.60,17.86 17.99,18.51 16.77,20.91 14.14,20.36 12.00,22.00 9.86,20.36 7.23,20.91 6.01,18.51 3.40,17.86 3.35,15.17 1.28,13.45 2.40,11.00 1.28,8.55 3.35,6.83 3.40,4.14 6.01,3.49 7.23,1.09 9.86,1.64' fill='%232c56a8'/%3E%3Ccircle cx='12' cy='11' r='7' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='11' r='4.6' fill='%234f7fd6'/%3E%3C/svg%3E");
 }
 
 /* Lintjes: 3 links van de mais, 1 rechtsboven (boven de boon) */
@@ -261,7 +277,7 @@
   content: '';
   width: 1.6cqw;
   height: 2cqw;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M6.5 16 3 28l4.5-2.2L10 29.5l3-11z' fill='%231f4494'/%3E%3Cpath d='M17.5 16 21 28l-4.5-2.2L14 29.5l-3-11z' fill='%231f4494'/%3E%3Cpolygon points='12.00,0.00 14.14,1.64 16.77,1.09 17.99,3.49 20.60,4.14 20.65,6.83 22.72,8.55 21.60,11.00 22.72,13.45 20.65,15.17 20.60,17.86 17.99,18.51 16.77,20.91 14.14,20.36 12.00,22.00 9.86,20.36 7.23,20.91 6.01,18.51 3.40,17.86 3.35,15.17 1.28,13.45 2.40,11.00 1.28,8.55 3.35,6.83 3.40,4.14 6.01,3.49 7.23,1.09 9.86,1.64' fill='%232c56a8'/%3E%3Ccircle cx='12' cy='11' r='7' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='11' r='4.6' fill='%234f7fd6'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--rosette) center / contain no-repeat;
   filter: drop-shadow(0 0 0.15cqw #fff);
 }
 
@@ -372,15 +388,15 @@
   gap: 0.6cqw;
   padding: 1cqw 0.9cqw 0.7cqw !important;
   border-radius: 1.4cqw !important;
-  background: rgb(255 252 244 / 0.93) !important;
-  box-shadow:
-    inset 0 0 0 0.28cqw color-mix(in srgb, var(--c) 75%, #fff),
-    0 0.4cqw 1.2cqw rgb(0 0 0 / 0.18);
+  background: rgb(255 249 232 / 0.62) !important;
+  box-shadow: inset 0 0 0 0.15cqw color-mix(in srgb, var(--c) 45%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   text-align: left;
 }
 
 .ts-per.done {
-  background: color-mix(in srgb, var(--c) 22%, #fffdf6) !important;
+  background: color-mix(in srgb, var(--c) 22%, rgb(255 249 232 / 0.75)) !important;
 }
 
 .ts-per-steps {
@@ -401,9 +417,9 @@
 .ts-step i {
   width: 2.5cqw;
   height: 2.5cqw;
-  border: 0.25cqw solid #4a3b2a;
+  border: 0.2cqw solid #5a4a36;
   border-radius: 0.55cqw;
-  background: #fff;
+  background: rgb(255 255 255 / 0.95);
   box-shadow: none;
 }
 
@@ -426,11 +442,9 @@
 /* Bovenste vakje = punten bij een volle plant */
 .ts-step.pts small {
   justify-self: start;
-  padding: 0.2cqw 0.7cqw;
-  border-radius: 999px;
-  background: #2c56a8;
-  color: #fff;
-  font-weight: 800;
+  font-size: 1.6cqw;
+  font-weight: 900;
+  color: #1f4494;
 }
 
 .ts-per > b {
@@ -1347,4 +1361,22 @@
   height: 1.05em;
   vertical-align: -0.12em;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Cpath d='M2 5h24l-1.5 15.5h-21z' fill='%23c8342a' stroke='%237d1a12' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M3.2 10.2h21.6M3.7 15.3h20.6' stroke='%237d1a12' stroke-width='1.2'/%3E%3Cpath d='M9.5 5.5v14.6M18.5 5.5v14.6' stroke='%23e8655a' stroke-width='1.1'/%3E%3Crect x='1' y='2.5' width='26' height='3.4' rx='1.2' fill='%23e0483c' stroke='%237d1a12' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.ts-crop .ts-boxes i.r {
+  border-radius: 50%;
+}
+
+/* Punten: blauw rozetje zoals op het blad */
+.ts-pt {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.3em;
+  margin-left: 0.08em;
+  vertical-align: -0.3em;
+  background: var(--rosette) center / contain no-repeat;
+}
+
+.ts-step small .ts-pt + * {
+  margin-left: 0.2em;
 }

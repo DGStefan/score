@@ -164,9 +164,19 @@ function shake(el: Element): void {
   el.classList.add('shake');
 }
 
-/** Tekst met 📦 als rood kratje (zoals op het blad). */
+/** Tekst met iconen zoals op het blad: 📦 = rood kratje, "5 pt" = 5 + blauw rozetje. */
 function goodsText(text: string): (string | HTMLElement)[] {
-  return text.split('📦').flatMap((part, i) => (i === 0 ? [part] : [h('span', { class: 'ts-crate', 'aria-label': 'goederen' }), part])).filter((x) => x !== '');
+  return text
+    .replace(/(\d+) ?pt\b/g, '$1🏅')
+    .split(/(📦|🏅)/)
+    .filter((x) => x !== '')
+    .map((part) =>
+      part === '📦'
+        ? h('span', { class: 'ts-crate', 'aria-label': 'goederen' })
+        : part === '🏅'
+          ? h('span', { class: 'ts-pt', 'aria-label': 'punten' })
+          : part,
+    );
 }
 
 /** Positie in procenten op een tekening. */
@@ -680,7 +690,7 @@ function yardBoard(s: TsState): HTMLElement {
           'span',
           { class: 'ts-shed-foot' },
           boxes(item.boxes, v, { round: (k) => k === item.boxes - 1 }),
-          item.points ? h('em', null, `${item.points}pt`) : null,
+          item.points ? h('em', null, goodsText(`${item.points}pt`)) : null,
         ),
       ),
     );
