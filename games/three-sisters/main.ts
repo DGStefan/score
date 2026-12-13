@@ -203,6 +203,17 @@ function goodsText(text: string): (string | HTMLElement)[] {
     );
 }
 
+/** Beloning onder een fruitvakje, met iconen zoals op het blad. */
+function fruitReward(c: { round?: boolean; points?: number; effect?: { goods?: number }; label?: string }): HTMLElement | null {
+  if (!c.round) return null;
+  const parts: HTMLElement[] = [];
+  if (c.effect?.goods) parts.push(h('span', null, goodsText(`${c.effect.goods}📦`)));
+  else if (c.points) parts.push(h('span', { class: 'pt' }, goodsText(`${c.points}pt`)));
+  else if (c.label) parts.push(h('span', { class: 'ts-drop', 'aria-label': 'water geven' }));
+  if (c.effect?.goods && c.points) parts.push(h('span', { class: 'pt' }, goodsText(`${c.points}pt`)));
+  return h('small', { class: 'ts-reward' }, parts);
+}
+
 /** Positie in procenten op een tekening. */
 function place(rect: [number, number, number, number], w: number, hgt: number): string {
   const [x, y, rw, rh] = rect;
@@ -688,7 +699,12 @@ function yardBoard(s: TsState): HTMLElement {
           'span',
           { class: 'ts-fruit-cells' },
           t.cells.map((c, k) =>
-            h('span', { class: `ts-cell${c.round ? ' r' : ''}${k < v ? ' on' : ''}` }, h('i'), c.points ? h('small', null, `${c.points}`) : c.effect?.goods ? h('small', null, `+${c.effect.goods}`) : c.label ? h('small', null, '💧') : null),
+            h(
+              'span',
+              { class: `ts-cell${c.round ? ' r' : ''}${k < v ? ' on' : ''}${k === v ? ' next' : ''}` },
+              h('i'),
+              fruitReward(c),
+            ),
           ),
         ),
       ),
