@@ -353,11 +353,12 @@ export const FRUIT_BOWL_POINTS = [0, 1, 4, 7, 10];
 /* ------------------------------------------------------------------ */
 
 export const APIARY_AREA: [number, number, number, number] = [24, 30, 440, 420];
+/** Fruitrijen: op het pad/gras onder de bomen en struiken, niet erover. */
 export const FRUIT_ROWS: Record<string, [number, number, number, number]> = {
-  apple: [28, 585, 420, 64],
-  peach: [28, 765, 420, 64],
-  blackberry: [28, 905, 420, 64],
-  raspberry: [28, 1048, 420, 64],
+  apple: [28, 634, 420, 56],
+  peach: [28, 830, 420, 56],
+  blackberry: [28, 980, 420, 56],
+  raspberry: [28, 1128, 420, 66],
 };
 export const JOURNAL_AREA: [number, number, number, number] = [452, 940, 610, 228];
 export const GOODS_AREA: [number, number, number, number] = [44, 1230, 650, 200];

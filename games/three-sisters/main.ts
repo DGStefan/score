@@ -643,6 +643,16 @@ function openDialog(title: string, body: (close: () => void) => (HTMLElement | n
 
 /* ---------- Erf ---------- */
 
+/** Lijntjes van de bijenkast naar was, honing en splitsen (zoals op het blad). Maten in cqw, zie CSS. */
+function apiaryLines(): HTMLElement {
+  const el = h('span', { class: 'ts-api-lines', 'aria-hidden': 'true' });
+  const from = [10.6, 20.2, 26.6];
+  const to: [number, number] = [17.6, 20.4];
+  const lines = from.map((x) => `M${x} 14.9 L${to[0]} ${to[1]}`).join(' ');
+  el.innerHTML = `<svg viewBox="0 0 40.8 38.9" preserveAspectRatio="none"><path d="${lines}" class="halo"/><path d="${lines}"/></svg>`;
+  return el;
+}
+
 function yardBoard(s: TsState): HTMLElement {
   const W = ERF_W;
   const H = ERF_H;
@@ -659,7 +669,8 @@ function yardBoard(s: TsState): HTMLElement {
       'button',
       {
         type: 'button',
-        class: `ts-api${locked ? ' locked' : ''}${v >= t.cells.length ? ' done' : ''}`,
+        class: `ts-api ts-api-${id}${locked ? ' locked' : ''}${v >= t.cells.length ? ' done' : ''}`,
+        'aria-label': `${title}: ${v}/${t.cells.length}${locked ? ' (eerst de bijenkast vol)' : ''}`,
         onclick: (e: Event) => run(s, growTrack(s, id), e.currentTarget as Element),
       },
       h('b', null, title),
@@ -673,8 +684,11 @@ function yardBoard(s: TsState): HTMLElement {
   layer.append(
     h(
       'div',
-      { class: 'ts-apiary', style: place(APIARY_AREA, W, H) },
-      h('div', { class: 'ts-api-top' }, col('wax', 'Was'), col('honey', 'Honing'), col('split', 'Splitsen')),
+      { class: `ts-apiary${hiveFull ? ' open' : ''}`, style: place(APIARY_AREA, W, H) },
+      apiaryLines(),
+      col('wax', 'Was'),
+      col('honey', 'Honing'),
+      col('split', 'Splitsen'),
       col('hive', 'Bijenkast'),
     ),
   );
