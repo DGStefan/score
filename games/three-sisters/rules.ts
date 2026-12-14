@@ -31,7 +31,9 @@ export const TS_RULES: Rules = {
         'Een boon mag pas als de mais ernaast minstens 2 hoog is.',
         'Bovenste rondje gevuld = geoogst. Mais 3 pt, boon 1 pt, pompoen geeft meteen goederen.',
         'Oogst je twee pompoenen naast elkaar, dan krijg je de vaste plant die ertussen staat.',
-        'Compost: besteed er 1 om de steen 1 hoger/lager te maken (6 en 1 lopen rond). Iris doet hetzelfde.',
+        'Compost: bij planten of water geven maakt elke compost de steen 1 hoger of lager (6 en 1 lopen rond). Je mag er meerdere op één steen zetten.',
+        'Iris: vanaf het vakje "Plant/water ±1" mag je de rest van het spel bij elke plant- of wateractie de steen gratis 1 verschuiven; later ±2 (vervangt ±1). Te combineren met compost.',
+        'Schep (schuur): besteed op elk moment 3 compost voor een bonusactie.',
       ],
     },
     {

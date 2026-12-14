@@ -1799,3 +1799,84 @@
   top: 0;
   right: -0.6cqw;
 }
+
+/* Fruitschaal, ovenschaal, snijset: huidige waarde; doorzichtig zolang het vak niet vol is */
+.ts-shed-foot em.live.later {
+  opacity: 0.55;
+}
+
+/* Veldnummer is een knop: tik = water geven in die zone */
+.ts-zone {
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 0 !important;
+  padding: 0.2cqw 0.6cqw !important;
+  border: none !important;
+}
+
+.ts-zone:active {
+  scale: 0.92;
+}
+
+.ts-quick-water {
+  grid-column: 1 / -1;
+}
+
+.ts-water-zones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ts-water-zones button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+}
+
+.ts-water-zones b {
+  font-size: 1.05rem;
+}
+
+.ts-water-zones small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* Kopje "Vaste planten" midden boven de bloemen (zoals PERENNIALS op het blad) */
+.ts-perennials {
+  position: absolute;
+}
+
+.ts-per-title {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0.4cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.3cqw;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #2a2116;
+  white-space: nowrap;
+  text-shadow: var(--halo);
+  pointer-events: none;
+}
+
+.ts-per-title i {
+  font-style: normal;
+  font-size: 2.4cqw;
+}
+
+/* Vakjes dichter op elkaar; onderaan uitgelijnd boven de namen */
+.ts-per .ts-per-steps {
+  grid-template-rows: repeat(6, 2.5cqw);
+  row-gap: 0.12cqw;
+  align-content: end;
+}

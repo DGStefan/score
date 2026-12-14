@@ -60,6 +60,7 @@ import {
   resolveJob,
   score,
   shedEvent,
+  shedValue,
   spendCompost,
   takeDie,
   useShovel,
@@ -461,7 +462,18 @@ function gardenBoard(s: TsState): HTMLElement {
 
   Object.entries(ZONE_BADGES).forEach(([zone, pos]) => {
     layer.append(
-      h('span', { class: 'ts-zone', style: at(pos, W, H), 'aria-hidden': 'true' }, zone),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'ts-zone',
+          style: at(pos, W, H),
+          'aria-label': `Water geven in zone ${zone}`,
+          title: `Water geven in zone ${zone}`,
+          onclick: () => askWater(Number(zone), pos),
+        },
+        zone,
+      ),
     );
   });
 
@@ -470,6 +482,7 @@ function gardenBoard(s: TsState): HTMLElement {
     h(
       'div',
       { class: 'ts-perennials', style: place(PERENNIAL_AREA, W, H) },
+      h('span', { class: 'ts-per-title', 'aria-hidden': 'true' }, h('i', null, '✿'), 'Vaste planten'),
       PERENNIALS.map((p) => {
         const v = s.per[p.id];
         const owed = s.journal.filter((j) => j.kind === p.id).length;
@@ -627,6 +640,38 @@ function showTable(): void {
   });
 }
 
+/** Water geven: kies een zone; per zone zie je vooraf wat er groeit. Met jobId wordt die journaalactie afgestreept. */
+function openWater(s: TsState, jobId?: number): void {
+  openDialog('💧 Water geven', (close) => [
+    h('p', { class: 'muted' }, 'Alle geplante gewassen in de zone groeien één vakje.'),
+    h(
+      'div',
+      { class: 'ts-water-zones' },
+      [1, 2, 3, 4, 5, 6].map((zone) => {
+        const pv = previewWater(s, zone);
+        const harvest = pv.corn + pv.bean + pv.pumpkin;
+        return h(
+          'button',
+          {
+            type: 'button',
+            disabled: pv.grow === 0,
+            onclick: () => {
+              close();
+              if (!state) return;
+              pendingWater = null;
+              watered = { zone, at: Date.now() };
+              const r = waterZone(state, zone);
+              run(state, jobId !== undefined && !r.error ? { ...r, sheet: resolveJob(r.sheet, jobId) } : r);
+            },
+          },
+          h('b', null, `Zone ${zone}`),
+          h('small', null, pv.grow === 0 ? 'niets te groeien' : `${pv.grow} groeit${harvest ? ` · ${harvest} oogst` : ''}`),
+        );
+      }),
+    ),
+  ]);
+}
+
 function openDialog(title: string, body: (close: () => void) => (HTMLElement | null)[]): void {
   const dialog = h('dialog', { class: 'rules-dialog ts-dialog' });
   const close = (): void => dialog.close();
@@ -745,7 +790,13 @@ function yardBoard(s: TsState): HTMLElement {
           'span',
           { class: 'ts-shed-foot' },
           boxes(item.boxes, v, { round: (k) => k === item.boxes - 1 }),
-          item.points ? h('em', null, goodsText(`${item.points}pt`)) : null,
+          item.points
+            ? h('em', null, goodsText(`${item.points}pt`))
+            : h(
+                'em',
+                { class: `live${v >= item.boxes ? '' : ' later'}`, title: v >= item.boxes ? 'Telt mee' : 'Telt mee zodra het vak vol is' },
+                goodsText(`${shedValue(s, item.id as ShedId)}pt`),
+              ),
         ),
       ),
     );
@@ -851,6 +902,7 @@ function sidePanel(s: TsState): HTMLElement {
   const quick = h(
     'div',
     { class: 'ts-quick' },
+    h('button', { type: 'button', class: 'ts-quick-water', onclick: () => openWater(s) }, h('b', null, '💧 Water geven'), h('small', null, 'Kies een zone')),
     h('button', { type: 'button', onclick: () => run(s, compostAndGoods(s)) }, h('b', null, goodsText('+1 🟫 +4 📦')), h('small', null, 'Rondel')),
     h('button', { type: 'button', onclick: () => run(s, market(s)) }, h('b', null, '🧺 Markt'), h('small', null, `${s.goods} → rij ${marketRow(s.goods).from}+`)),
     h('button', { type: 'button', onclick: () => run(s, rain(s)) }, h('b', null, '🌧️ Regen'), h('small', null, 'Water overal')),
@@ -873,7 +925,9 @@ function sidePanel(s: TsState): HTMLElement {
               'li',
               { style: color ? `--c:${color}` : '' },
               h('span', null, h('b', null, ACTION_LABEL[j.kind]), h('small', null, j.source)),
-              target
+              j.kind === 'water'
+                ? h('button', { type: 'button', class: 'btn-primary', onclick: () => openWater(s, j.id) }, 'Kies zone')
+                : target
                 ? h(
                     'button',
                     {

@@ -522,6 +522,17 @@ export interface Score {
   fruitHarvested: number;
 }
 
+/** Punten die een schuurvak oplevert (zodra het vol is); bij fruitschaal, ovenschaal en snijset hangt dat af van de stand. */
+export function shedValue(s: Sheet, id: ShedId): number {
+  if (id === 'bowl') {
+    const kinds = FRUIT_TRACKS.filter((t) => harvested(t, s.tracks[t.id] ?? 0) > 0).length;
+    return FRUIT_BOWL_POINTS[kinds] ?? 0;
+  }
+  if (id === 'casserole') return Math.floor(s.bean.filter((b) => b >= BEAN_HEIGHT).length / 2);
+  if (id === 'carving') return longestPumpkinChain(s);
+  return SHED.find((item) => item.id === id)?.points ?? 0;
+}
+
 export function score(s: Sheet): Score {
   const cornHarvested = s.corn.filter((c) => c >= CORN_HEIGHT).length;
   const beansHarvested = s.bean.filter((b) => b >= BEAN_HEIGHT).length;
@@ -539,13 +550,7 @@ export function score(s: Sheet): Score {
   const fruit =
     trackPoints(APPLES, s.tracks.apple ?? 0) + trackPoints(BLACKBERRIES, s.tracks.blackberry ?? 0) + trackPoints(RASPBERRIES, s.tracks.raspberry ?? 0);
 
-  const shed = SHED.reduce((sum, item) => {
-    if (s.shed[item.id] < item.boxes) return sum;
-    if (item.id === 'bowl') return sum + (FRUIT_BOWL_POINTS[fruitCounts.filter((c) => c > 0).length] ?? 0);
-    if (item.id === 'casserole') return sum + Math.floor(beansHarvested / 2);
-    if (item.id === 'carving') return sum + longestPumpkinChain(s);
-    return sum + item.points;
-  }, 0);
+  const shed = SHED.reduce((sum, item) => (s.shed[item.id] < item.boxes ? sum : sum + shedValue(s, item.id)), 0);
 
   return {
     garden,

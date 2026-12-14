@@ -1,0 +1,971 @@
+/* Rolling Realms — eigen vormgeving; per rijk de kleur van de kaart (--c) */
+
+.wrap.rr-wide {
+  max-width: 1280px;
+}
+
+.rr {
+  --s: 44px;
+}
+
+.rr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rr-status b {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+/* ---------- Worp en hulpbronnen (blijft bovenaan) ---------- */
+.rr-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 -4px 12px;
+  padding: 8px 4px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.rr-dicebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rr-dice,
+.rr-dice-actions,
+.rr-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rr-manual {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.rr-manual-row {
+  display: flex;
+  gap: 4px;
+}
+
+.rr-roll {
+  min-width: 140px;
+}
+
+.rr-die {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 900;
+  box-shadow: 0 2px 0 var(--border);
+}
+
+.rr-die.small {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  font-size: 1.1rem;
+  border-width: 1.5px;
+}
+
+.rr-die.sel {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.rr-die.used {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+
+.rr-die.extra {
+  border-style: dashed;
+}
+
+.rr-die.free::after {
+  content: '∞';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e07b1f;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.rr-res {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rr-res-item {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 4px;
+  line-height: 1.1;
+}
+
+.rr-res-icon {
+  grid-row: span 2;
+  font-size: 1.4rem;
+}
+
+.rr-res-item b {
+  font-size: 1.15rem;
+}
+
+.rr-res-item small,
+.rr-res-bonus {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* ---------- Rijken ---------- */
+/* Alle kaarten even groot: zelfde breedte én hoogte (de hoogste bepaalt) */
+.rr-realms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+
+.rr-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  transition: box-shadow 0.2s, opacity 0.2s;
+}
+
+.rr-card.can {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.rr-card.done:not(.can) .rr-card-body {
+  opacity: 0.8;
+}
+
+.rr-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--c);
+  color: #fff;
+}
+
+.rr-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.rr-card-stars {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 1rem;
+}
+
+.rr-card-stars i {
+  font-style: normal;
+  color: rgb(255 255 255 / 0.35);
+}
+
+.rr-card-stars i.on {
+  color: #ffd34d;
+  text-shadow: 0 0 6px rgb(0 0 0 / 0.25);
+}
+
+.rr-how {
+  padding: 6px 12px 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.rr-how summary {
+  cursor: pointer;
+}
+
+.rr-how p {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+
+.rr-card-body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+/* Vakje */
+.rr-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  min-height: 0;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid color-mix(in srgb, var(--text) 75%, transparent);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.rr-slot.on {
+  background: color-mix(in srgb, var(--c) 22%, var(--surface));
+  border-color: var(--c);
+}
+
+.rr-slot.ok {
+  border-color: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 40%, transparent);
+  animation: rr-ok 1.6s ease-in-out infinite;
+}
+
+@keyframes rr-ok {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-slot.ok {
+    animation: none;
+  }
+}
+
+.rr-pip {
+  font-variant-numeric: tabular-nums;
+}
+
+.rr-gain {
+  font-size: 0.8rem;
+  letter-spacing: -0.12em;
+  white-space: nowrap;
+}
+
+.rr-star {
+  color: #e0a800;
+  font-size: 0.95rem;
+}
+
+.rr-bonus {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.rr-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.rr-mini {
+  min-height: 32px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+}
+
+/* ---------- The Society ---------- */
+.rr-soc {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.rr-soc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Viticulture ---------- */
+.rr-viti {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.rr-viti-grapes,
+.rr-viti-orders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rr-slot.grape {
+  height: 58px;
+  align-content: center;
+  gap: 2px;
+  border-style: dashed;
+  border-radius: 50% 50% 45% 45%;
+}
+
+.rr-slot.grape.on {
+  border-style: solid;
+}
+
+.rr-slot.grape.g2 {
+  opacity: 0.5;
+  background:
+    linear-gradient(45deg, transparent 46%, var(--text) 46% 54%, transparent 54%),
+    color-mix(in srgb, var(--c) 15%, var(--surface));
+}
+
+.rr-slot.order {
+  width: 58px;
+  height: 58px;
+  border-radius: 6px 6px 50% 50%;
+  gap: 0;
+}
+
+.rr-picks {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.rr-pick {
+  width: 48px;
+  height: 48px;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.rr-pick.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.rr-viti-total {
+  font-weight: 700;
+}
+
+/* ---------- Pendulum ---------- */
+.rr-pend {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.rr-pend-oct {
+  display: flex;
+  gap: 6px;
+}
+
+.rr-slot.oct {
+  width: 50px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface));
+}
+
+.rr-slot.oct.on {
+  background: color-mix(in srgb, var(--c) 45%, var(--surface));
+}
+
+.rr-slot.oct.ok {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--c) 28%, var(--surface));
+}
+
+.rr-pend-hg {
+  display: flex;
+  gap: 14px;
+}
+
+.rr-hg {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 2px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: 14px 14px 14px 14px / 30% 30% 30% 30%;
+}
+
+.rr-hg.full {
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+/* ---------- Between Two Castles ---------- */
+.rr-castles {
+  display: flex;
+  align-items: end;
+  gap: 18px;
+}
+
+.rr-castle {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--s));
+  grid-template-rows: auto repeat(3, var(--s));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 6px;
+  background: linear-gradient(transparent 22px, color-mix(in srgb, var(--c) 18%, transparent) 22px);
+}
+
+.rr-castle-gain {
+  text-align: center;
+  height: 18px;
+}
+
+.rr-door {
+  border-radius: 50% 50% 4px 4px;
+  margin: 8px 8px 0;
+  background: color-mix(in srgb, var(--c) 70%, #000);
+}
+
+/* ---------- Charterstone ---------- */
+.rr-charter {
+  display: flex;
+  gap: 4px;
+}
+
+.rr-charter-col {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.rr-slot.house {
+  height: 56px;
+  width: 46px;
+  align-content: center;
+  gap: 2px;
+  clip-path: polygon(50% 0, 100% 28%, 100% 100%, 0 100%, 0 28%);
+  border: none;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  padding-top: 10px;
+}
+
+.rr-slot.house.on {
+  background: color-mix(in srgb, var(--c) 50%, var(--surface));
+}
+
+.rr-slot.house.ok {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--c) 32%, var(--surface));
+}
+
+.rr-arrow {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.rr-slot.crate {
+  width: 46px;
+  border-radius: 4px 4px 10px 10px;
+  border-color: #8a5a2b;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, #b07a43 18%, var(--surface)) 0 8px, var(--surface) 8px 10px);
+}
+
+.rr-slot.crate.pre {
+  background: var(--surface);
+}
+
+.rr-slot.crate.on {
+  background: color-mix(in srgb, var(--c) 40%, var(--surface));
+}
+
+/* ---------- Between Two Cities ---------- */
+.rr-cities {
+  display: grid;
+  grid-template-columns: repeat(3, var(--s)) auto;
+  grid-template-rows: repeat(3, var(--s)) auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.rr-city-gain.row {
+  padding-left: 6px;
+}
+
+.rr-city-gain.col {
+  text-align: center;
+}
+
+/* ---------- Tapestry ---------- */
+.rr-tap-wrap {
+  display: grid;
+  justify-items: center;
+}
+
+.rr-tap {
+  --t: 38px;
+  display: grid;
+  grid-template-columns: repeat(6, var(--t));
+  gap: 0;
+  border: 3px solid color-mix(in srgb, var(--text) 80%, transparent);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.rr-slot.t {
+  width: var(--t);
+  height: var(--t);
+  border-radius: 0;
+  border: 1px dashed color-mix(in srgb, var(--text) 25%, transparent);
+  font-size: 0.9rem;
+}
+
+/* Dikke lijnen tussen de grote vakken */
+.rr-tap > .rr-slot:nth-child(6n + 3),
+.rr-tap > .rr-slot:nth-child(6n + 5) {
+  border-left: 2px solid color-mix(in srgb, var(--text) 70%, transparent);
+}
+
+.rr-tap > .rr-slot:nth-child(n + 13):nth-child(-n + 18),
+.rr-tap > .rr-slot:nth-child(n + 25):nth-child(-n + 30) {
+  border-top: 2px solid color-mix(in srgb, var(--text) 70%, transparent);
+}
+
+.rr-slot.t.brown {
+  background: #6d4a26;
+  border-color: #6d4a26;
+}
+
+.rr-slot.t.on {
+  background: color-mix(in srgb, var(--c) 50%, var(--surface));
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.rr-slot.t.sel {
+  background: color-mix(in srgb, var(--accent) 40%, var(--surface));
+}
+
+.rr-slot.t.ok {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: none;
+}
+
+.rr-tap-res {
+  position: absolute;
+  inset: 0 -100% -100% 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rr-shape {
+  display: inline-grid;
+  grid-template-rows: repeat(var(--r), 9px);
+  grid-template-columns: repeat(var(--c), 9px);
+  gap: 1px;
+  vertical-align: middle;
+}
+
+.rr-shape i {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+  border-radius: 1px;
+}
+
+.rr-shapes {
+  gap: 10px;
+}
+
+.rr-shapes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+}
+
+/* ---------- My Little Scythe ---------- */
+.rr-ls {
+  display: flex;
+  gap: 16px;
+}
+
+.rr-flower {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(6, 23px);
+}
+
+.rr-slot.hex {
+  width: 46px;
+  height: 44px;
+  margin: 1px -4px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  font-size: 1rem;
+}
+
+.rr-slot.hex.on {
+  background: color-mix(in srgb, var(--c) 60%, var(--surface));
+  color: #fff;
+}
+
+.rr-slot.hex.ok {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--c) 34%, var(--surface));
+}
+
+.rr-slot.h1 { grid-area: 1 / 2 / span 2; }
+.rr-slot.h2 { grid-area: 2 / 3 / span 2; }
+.rr-slot.h3 { grid-area: 4 / 3 / span 2; }
+.rr-slot.h4 { grid-area: 5 / 2 / span 2; }
+.rr-slot.h5 { grid-area: 4 / 1 / span 2; }
+.rr-slot.h6 { grid-area: 2 / 1 / span 2; }
+
+.rr-flower-mid {
+  grid-area: 3 / 2 / span 2;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+}
+
+/* ---------- Wingspan ---------- */
+.rr-wing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rr-bird {
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 2px solid color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.rr-bird.hit {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border-color: var(--c);
+}
+
+.rr-bird-span {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+
+.rr-bird-span b {
+  font-size: 1.3rem;
+}
+
+.rr-bird-span small {
+  min-height: 1em;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.rr-bird-slots {
+  display: flex;
+  gap: 2px;
+}
+
+.rr-bird .rr-slot {
+  --s: 33px;
+  height: 52px;
+  align-content: space-between;
+  padding: 5px 0 3px;
+}
+
+.rr-under {
+  font-size: 0.75rem;
+}
+
+/* ---------- Euphoria ---------- */
+.rr-eu {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.rr-eu-areas {
+  display: flex;
+  gap: 16px;
+}
+
+.rr-eu-area {
+  display: grid;
+  grid-template-columns: repeat(2, var(--s));
+  gap: 4px;
+  justify-items: center;
+}
+
+.rr-eu-sum {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.rr-eu-legend {
+  display: flex;
+  gap: 14px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* ---------- Scythe ---------- */
+.rr-scy {
+  display: grid;
+  grid-template-columns: repeat(6, var(--s));
+  gap: 4px;
+}
+
+.rr-scy .rr-slot {
+  height: 58px;
+  align-content: space-evenly;
+  font-size: 1rem;
+}
+
+.rr-cost {
+  font-size: 0.7rem;
+  letter-spacing: -0.1em;
+}
+
+.rr-scy .rr-slot.bot {
+  height: 70px;
+}
+
+/* ---------- Rijken kiezen ---------- */
+.rr-sofar {
+  color: var(--muted);
+}
+
+.rr-pickgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.rr-pickrealm {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 56px;
+  text-align: left;
+  border: 2px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  border-left: 8px solid var(--c);
+}
+
+.rr-pickrealm.on {
+  background: var(--c);
+  border-color: var(--c);
+  color: #fff;
+}
+
+.rr-pickrealm small {
+  font-size: 0.75rem;
+}
+
+/* ---------- Dialoogjes ---------- */
+.rr-dialog {
+  width: min(460px, calc(100vw - 24px));
+}
+
+.rr-dlg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rr-spends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rr-spend {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 58px;
+  text-align: left;
+}
+
+.rr-spend small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.rr-roundscore {
+  align-self: center;
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .rr {
+    --s: 40px;
+  }
+
+  .rr-tap {
+    --t: 36px;
+  }
+}
+
+/* Telefoon: compacte balk bovenaan */
+@media (max-width: 600px) {
+  .rr .topbar h1 {
+    display: none;
+  }
+
+  .rr-status {
+    flex: 1;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+
+  .rr-sticky {
+    gap: 6px 10px;
+    padding: 6px 4px;
+  }
+
+  /* stenen + hulpbronnen op één regel, knoppen eronder */
+  .rr-dicebar {
+    display: contents;
+  }
+
+  .rr-dice {
+    order: 1;
+  }
+
+  .rr-res {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .rr-dice-actions {
+    order: 3;
+    width: 100%;
+  }
+
+  .rr-dice-actions button {
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  .rr-res-item small,
+  .rr-res-bonus {
+    display: none;
+  }
+
+  .rr-die {
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+  }
+
+  .rr-dice-actions {
+    gap: 4px;
+  }
+
+  .rr-dice-actions button {
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+
+  .rr-res {
+    gap: 10px;
+  }
+
+  .rr-res-icon {
+    font-size: 1.15rem;
+  }
+}
+
+/* Worp invullen */
+.rr-entry {
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.rr-entry-q {
+  font-size: 0.95rem;
+}
+
+.rr-manual-row {
+  align-items: center;
+}
+
+.rr-manual-label {
+  width: 56px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .rr-entry {
+    display: grid;
+    order: 1;
+    width: 100%;
+  }
+
+  .rr-entry .rr-die.small {
+    width: 42px;
+    height: 42px;
+  }
+
+  .rr-entry ~ .rr-res {
+    order: 2;
+  }
+}
