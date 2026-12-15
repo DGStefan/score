@@ -4,7 +4,7 @@
  * Getallen, beloningen en vormen zijn overgenomen van de kaarten; de weergave is eigen.
  */
 import { h } from '@shared/dom';
-import { face, gainIcons, icon, ink } from './icons';
+import { CRATE_SVG, GLASS_SVG, GRAPE_SVG, HOURGLASS_SVG, HOUSE_SVG, OCT_SVG, art, face, gainIcons, icon, ink } from './icons';
 import { MAX_STARS, RES_NAME, sameShape, type Die, type Gain, type RealmId, type Res, type RoundState } from './model';
 
 export interface Choice {
@@ -188,8 +188,8 @@ const viticulture: Realm<VitiS> = {
         'div',
         { class: 'rr-viti-grapes' },
         s.g.map((state, i) =>
-          slot([h('span', { class: 'rr-grape' }, face(i + 1)), gainIcons({ [VITI_RES[i] as Res]: 1 })], {
-            cls: `grape g${state}`,
+          slot([art(GRAPE_SVG, 'rr-art'), face(i + 1, 'on-art'), h('span', { class: 'rr-under' }, gainIcons({ [VITI_RES[i] as Res]: 1 }))], {
+            cls: `grape g${state} ${i % 2 ? 'low' : 'high'}`,
             on: state > 0,
             ok: Boolean(c.die && c.open && state === 0 && c.die.value === i + 1),
             onclick: () => {
@@ -206,7 +206,7 @@ const viticulture: Realm<VitiS> = {
         'div',
         { class: 'rr-viti-orders' },
         VITI_ORDERS.map((order, j) =>
-          slot([h('b', null, String(order)), icon('star')], {
+          slot([art(GLASS_SVG, 'rr-art'), icon('star', 'glass-star'), h('b', { class: 'glass-num' }, String(order))], {
             cls: 'order',
             on: s.o[j],
             ok: Boolean(c.die && c.open && !s.o[j] && picked.length && c.die.value + sum(picked.map((i) => i + 1)) >= order),
@@ -263,6 +263,8 @@ interface PendS {
 }
 const PEND_OCT: (Gain | 'star')[] = [{ pumpkin: 1, heart: 1 }, { heart: 1, coin: 1 }, { pumpkin: 1, coin: 1 }, 'star', 'star'];
 const PEND_HG = [[6], [5, 4], [3, 2, 1]];
+/** Plek in de zandloper: 1 = bovenste bol, 2 = hals, 3 = onderste bol. */
+const PEND_ROWS = [[2], [1, 3], [1, 2, 3]];
 
 const pendulum: Realm<PendS> = {
   id: 'pendulum',
@@ -277,7 +279,7 @@ const pendulum: Realm<PendS> = {
         'div',
         { class: 'rr-pend-oct' },
         PEND_OCT.map((o, i) =>
-          slot(o === 'star' ? icon('star') : gainIcons(o), {
+          slot([art(OCT_SVG, 'rr-art'), o === 'star' ? icon('star', 'on-art') : gainIcons(o)], {
             cls: 'oct',
             on: s.oct[i],
             ok: Boolean(c.die && c.open && !s.oct[i]),
@@ -296,8 +298,10 @@ const pendulum: Realm<PendS> = {
           h(
             'div',
             { class: `rr-hg${s.hg[g]?.every(Boolean) ? ' full' : ''}` },
+            art(HOURGLASS_SVG, 'rr-art'),
             nums.map((n, k) =>
               slot(face(n), {
+                cls: `r${(PEND_ROWS[g] ?? [])[k] ?? 2}`,
                 on: s.hg[g]?.[k],
                 ok: Boolean(c.die && c.open && !s.hg[g]?.[k] && c.die.value === n),
                 onclick: () => {
@@ -436,7 +440,7 @@ const charterstone: Realm<CharterS> = {
         h(
           'div',
           { class: 'rr-charter-col' },
-          slot([h('span', { class: 'rr-house' }, face(i + 1)), gainIcons({ [CHARTER_RES[i] as Res]: 1 })], {
+          slot([art(HOUSE_SVG, 'rr-art'), face(i + 1)], {
             cls: 'house',
             on: built,
             ok: Boolean(c.die && c.open && !built && v === i + 1),
@@ -459,8 +463,9 @@ const charterstone: Realm<CharterS> = {
               c.choose('Welke steen op de krat?', 'Noteer een van de gegooide stenen op de krat.', rolled.map((r) => ({ label: String(r), run: () => build(r) })));
             },
           }),
+          gainIcons({ [CHARTER_RES[i] as Res]: 1 }),
           h('span', { class: 'rr-arrow' }, '↓'),
-          slot(s.crate[i] != null ? ink(s.crate[i] as number) : null, {
+          slot([h('span', { class: 'rr-card-label' }, s.crate[i] != null ? ink(s.crate[i] as number) : null), art(CRATE_SVG, 'rr-art crate-art')], {
             cls: 'crate',
             on: s.m[i],
             pre: s.crate[i] != null && !s.m[i],

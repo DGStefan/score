@@ -42,6 +42,14 @@ const GAME_ID = 'rolling-realms';
 const VERSION = 1;
 const LAST_KEY = `spel:${GAME_ID}:speler`;
 
+interface RoundLog {
+  realms: RealmId[];
+  stars: number[];
+  /** Ongebruikte hulpbronnen × 0,1. */
+  bonus: number;
+  total: number;
+}
+
 interface RrState {
   version: typeof VERSION;
   player: string;
@@ -50,6 +58,8 @@ interface RrState {
   scores: number[];
   /** Rijken die al gespeeld zijn (niet opnieuw). */
   used: RealmId[];
+  /** Per afgeronde ronde: rijken met hun sterren (ontbreekt in oude standen). */
+  log?: RoundLog[];
   /** Lopende ronde; null = rijken kiezen. */
   cur: RoundState | null;
   undo: string[];
@@ -103,6 +113,8 @@ let selected: string | null = null;
 /** Worp invullen in plaats van gooien. */
 let manual: [number | null, number | null] | null = null;
 let pickRealms: RealmId[] = [];
+/** Rijken zelf aantikken in plaats van laten trekken. */
+let pickSelf = false;
 
 /* ------------------------------------------------------------------ */
 /* Opslaan, ongedaan maken                                             */
@@ -289,15 +301,13 @@ function endRound(): void {
   const cur = s?.cur;
   if (!s || !cur) return;
   const score = roundScore(cur);
-  const scores = [...s.scores, score];
-  const used = [...s.used, ...cur.realms];
+  const per = realmStars(cur);
+  const entry: RoundLog = { realms: cur.realms, stars: cur.realms.map((id) => per[id] ?? 0), bonus: resBonus(cur), total: score };
   selected = null;
   pickRealms = [];
-  if (s.round >= ROUNDS) {
-    void finishGame({ ...s, scores, used, cur: null });
-    return;
-  }
-  save({ ...s, scores, used, cur: null, round: s.round + 1 });
+  pickSelf = false;
+  // Na de laatste ronde: round wordt ROUNDS + 1 = uitslag
+  save({ ...s, scores: [...s.scores, score], used: [...s.used, ...cur.realms], log: [...(s.log ?? []), entry], cur: null, round: s.round + 1 });
   toast(`Ronde ${s.round}: ${fmt(score)} ★`, 3500);
 }
 
@@ -399,11 +409,62 @@ function spendMenu(cur: RoundState): void {
 
 function render(): void {
   app.classList.toggle('rr-wide', Boolean(state?.cur));
-  app.replaceChildren(!state ? setupView() : state.cur ? playView(state, state.cur) : pickView(state));
+  app.replaceChildren(!state ? setupView() : state.cur ? playView(state, state.cur) : state.round > ROUNDS ? resultView(state) : pickView(state));
 }
 
 function topbar(title: string, extra?: HTMLElement | null): HTMLElement {
   return h('div', { class: 'topbar' }, h('a', { class: 'btn btn-ghost', href: '../../' }, '‹'), h('h1', null, title), extra ?? null, rulesButton(RULES));
+}
+
+/** Eén afgeronde ronde: drie mini-kaartjes met naam en sterren. */
+function roundSummary(rec: RoundLog, i: number): HTMLElement {
+  return h(
+    'div',
+    { class: 'rr-sum' },
+    h('div', { class: 'rr-sum-head' }, h('b', null, `Ronde ${i + 1}`), h('span', null, `${fmt(rec.total)} ★`)),
+    h(
+      'div',
+      { class: 'rr-sum-cards' },
+      rec.realms.map((id, k) =>
+        h(
+          'div',
+          { class: 'rr-mini', style: `--c:${realmById(id).color}` },
+          h('span', { class: 'rr-mini-name' }, realmText(id).name),
+          h('span', { class: 'rr-mini-stars', 'aria-label': `${rec.stars[k] ?? 0} sterren` }, [0, 1, 2, 3, 4, 5].map((n) => icon(n < (rec.stars[k] ?? 0) ? 'star' : 'star-outline'))),
+        ),
+      ),
+      h('div', { class: 'rr-mini bonus' }, h('span', { class: 'rr-mini-name' }, 'Hulpbronnen'), h('b', null, `+${fmt(rec.bonus)}`)),
+    ),
+  );
+}
+
+/** Overzicht van de afgeronde rondes (oude standen zonder details: alleen totalen). */
+function roundsOverview(s: RrState): HTMLElement {
+  const log = s.log ?? [];
+  return h(
+    'div',
+    { class: 'rr-overview' },
+    log.length === s.scores.length
+      ? log.map((rec, i) => roundSummary(rec, i))
+      : h('p', { class: 'muted' }, `Tot nu toe: ${s.scores.map((x, i) => `ronde ${i + 1}: ${fmt(x)} ★`).join(' · ')}`),
+  );
+}
+
+function resultView(s: RrState): HTMLElement {
+  const totalScore = Math.round(s.scores.reduce((a, b) => a + b, 0) * 10) / 10;
+  return h(
+    'div',
+    null,
+    topbar('Uitslag'),
+    h('div', { class: 'card rr-result' }, h('p', { class: 'muted' }, 'Totaal'), h('b', { class: 'rr-result-total' }, `${fmt(totalScore)} ★`), h('small', { class: 'muted' }, 'Gelijk? Dan telt ronde 3, dan 2, dan 1.')),
+    roundsOverview(s),
+    h(
+      'div',
+      { class: 'actions row' },
+      h('button', { type: 'button', class: 'btn-ghost btn-undo', disabled: !s.undo.length, onclick: undo, 'aria-label': 'Ongedaan maken' }, '↶'),
+      h('button', { type: 'button', class: 'btn-primary', onclick: () => void finishGame(s) }, 'Afronden en opslaan'),
+    ),
+  );
 }
 
 function setupView(): HTMLElement {
@@ -453,8 +514,20 @@ function setupView(): HTMLElement {
 }
 
 function pickView(s: RrState): HTMLElement {
+  const free = REALMS.filter((r) => !s.used.includes(r.id)).map((r) => r.id);
   const toggle = (id: RealmId): void => {
     pickRealms = pickRealms.includes(id) ? pickRealms.filter((x) => x !== id) : pickRealms.length < 3 ? [...pickRealms, id] : pickRealms;
+    render();
+  };
+  /** Zoals kaarten schudden en er 3 omdraaien (gespeelde rijken liggen opzij). */
+  const draw = (): void => {
+    const deck = [...free];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const k = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[k]] = [deck[k] as RealmId, deck[i] as RealmId];
+    }
+    pickRealms = deck.slice(0, 3);
+    pickSelf = false;
     render();
   };
   const start = (): void => {
@@ -464,38 +537,70 @@ function pickView(s: RrState): HTMLElement {
     selected = null;
     save({ ...s, cur: newRound([...pickRealms], sheets) });
   };
+  const drawn =
+    pickRealms.length === 3 && !pickSelf
+      ? h(
+          'div',
+          { class: 'rr-drawn' },
+          pickRealms.map((id) =>
+            h(
+              'div',
+              { class: 'rr-drawn-card', style: `--c:${realmById(id).color}` },
+              h('b', null, realmText(id).name),
+              h('p', null, rich(realmText(id).rule)),
+            ),
+          ),
+        )
+      : null;
+  const grid = h(
+    'div',
+    { class: 'rr-pickgrid' },
+    REALMS.map((r) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `rr-pickrealm${pickRealms.includes(r.id) ? ' on' : ''}`,
+          style: `--c:${r.color}`,
+          disabled: s.used.includes(r.id),
+          onclick: () => toggle(r.id),
+        },
+        h('b', null, realmText(r.id).name),
+        s.used.includes(r.id) ? h('small', null, 'al gespeeld') : null,
+      ),
+    ),
+  );
   return h(
     'div',
     null,
     topbar(`Ronde ${s.round} van ${ROUNDS}`),
-    s.scores.length ? h('p', { class: 'rr-sofar' }, `Tot nu toe: ${s.scores.map((x, i) => `ronde ${i + 1}: ${fmt(x)} ★`).join(' · ')}`) : null,
+    s.scores.length ? roundsOverview(s) : null,
     h(
       'div',
       { class: 'card' },
-      h('h2', null, 'Kies 3 rijken'),
-      h('p', { class: 'muted' }, 'Trek 3 kaarten van je stapel en tik dezelfde rijken hier aan.'),
-      h(
-        'div',
-        { class: 'rr-pickgrid' },
-        REALMS.map((r) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: `rr-pickrealm${pickRealms.includes(r.id) ? ' on' : ''}`,
-              style: `--c:${r.color}`,
-              disabled: s.used.includes(r.id),
-              onclick: () => toggle(r.id),
-            },
-            h('b', null, realmText(r.id).name),
-            s.used.includes(r.id) ? h('small', null, 'al gespeeld') : null,
-          ),
-        ),
-      ),
+      h('h2', null, `Rijken voor ronde ${s.round}`),
+      pickSelf
+        ? h('p', { class: 'muted' }, 'Tik de 3 rijken aan die de anderen ook spelen (bijvoorbeeld als iemand anders heeft getrokken).')
+        : h('p', { class: 'muted' }, 'De app schudt de rijken die nog niet gespeeld zijn en trekt er 3. Speel je samen? Laat één iemand trekken; de rest kiest dezelfde via "Zelf kiezen".'),
+      pickSelf ? grid : drawn,
       h(
         'div',
         { class: 'rr-dlg-actions' },
-        h('button', { type: 'button', class: 'btn-primary', disabled: pickRealms.length !== 3, onclick: start }, `Start ronde ${s.round}`),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn-ghost',
+            onclick: () => {
+              pickSelf = !pickSelf;
+              if (!pickSelf && pickRealms.length !== 3) pickRealms = [];
+              render();
+            },
+          },
+          pickSelf ? 'Toch laten trekken' : 'Zelf kiezen',
+        ),
+        !pickSelf ? h('button', { type: 'button', class: pickRealms.length === 3 ? '' : 'btn-primary', onclick: draw }, pickRealms.length === 3 ? 'Opnieuw trekken' : 'Trek 3 rijken') : null,
+        pickRealms.length === 3 ? h('button', { type: 'button', class: 'btn-primary', onclick: start }, `Start ronde ${s.round}`) : null,
       ),
     ),
     h(
