@@ -4,10 +4,11 @@
  * Getallen, beloningen en vormen zijn overgenomen van de kaarten; de weergave is eigen.
  */
 import { h } from '@shared/dom';
-import { MAX_STARS, RES_ICON, gainText, sameShape, type Die, type Gain, type RealmId, type Res, type RoundState } from './model';
+import { face, gainIcons, icon, ink } from './icons';
+import { MAX_STARS, RES_NAME, sameShape, type Die, type Gain, type RealmId, type Res, type RoundState } from './model';
 
 export interface Choice {
-  label: string;
+  label: string | HTMLElement;
   primary?: boolean;
   run: () => void;
 }
@@ -37,10 +38,8 @@ export interface StarInfo {
 
 export interface Realm<S = unknown> {
   id: RealmId;
-  name: string;
+  /** Kaartkleur; teksten staan in texts.ts. */
   color: string;
-  how: string;
-  score: string;
   init(): S;
   view(c: Ctx<S>): HTMLElement;
   stars(s: S, info: StarInfo): number;
@@ -82,9 +81,9 @@ function slot(
   );
 }
 
-const pips = (n: number): HTMLElement => h('span', { class: `rr-pip p${n}`, 'aria-label': String(n) }, String(n));
-const gainEl = (g: Gain): HTMLElement => h('span', { class: 'rr-gain' }, gainText(g));
-const starEl = (): HTMLElement => h('span', { class: 'rr-star' }, '★');
+/** Kosten in woorden, voor dialoogteksten. */
+const costText = (g: Gain): string =>
+  (Object.keys(g) as Res[]).map((k) => `${g[k]} ${RES_NAME[k]}${(g[k] ?? 0) > 1 ? (k === 'pumpkin' ? 'en' : k === 'heart' ? 's' : 'en') : ''}`).join(' + ');
 
 /* ------------------------------------------------------------------ */
 /* The Society: piramide, elk getal lager dan erboven                   */
@@ -125,10 +124,7 @@ function socOk(s: SocietyS, i: number, v: number): boolean {
 
 const society: Realm<SocietyS> = {
   id: 'society',
-  name: 'The Society',
   color: '#b23a32',
-  how: 'Vul kaarten in willekeurige volgorde. Elk getal is lager dan het getal (of de getallen) direct erboven. Een volle rij geeft een bonus.',
-  score: '1 ★ per set (1 kaart + de 2 eronder), +1 ★ als alles vol is.',
   init: () => ({ v: Array(9).fill(null) }),
   view(c) {
     const s = c.sheet;
@@ -140,7 +136,7 @@ const society: Realm<SocietyS> = {
           'div',
           { class: 'rr-soc-row' },
           row.map((i) =>
-            slot(s.v[i] != null ? pips(s.v[i] as number) : null, {
+            slot(s.v[i] != null ? ink(s.v[i] as number) : null, {
               on: s.v[i] != null,
               ok: Boolean(c.die && c.open && socOk(s, i, c.die.value)),
               onclick: () => {
@@ -154,7 +150,7 @@ const society: Realm<SocietyS> = {
               },
             }),
           ),
-          h('span', { class: 'rr-bonus' }, '→ ', gainEl(SOC_ROW_GAIN[r] as Gain)),
+          h('span', { class: 'rr-bonus' }, '→ ', gainIcons(SOC_ROW_GAIN[r] as Gain)),
         ),
       ),
     );
@@ -180,10 +176,7 @@ const VITI_ORDERS = [10, 11, 12];
 
 const viticulture: Realm<VitiS> = {
   id: 'viticulture',
-  name: 'Viticulture',
   color: '#6d7f34',
-  how: 'Óf pluk de druif met jouw getal (omcirkel) en krijg de hulpbron, óf gebruik 1 steen + minstens 1 geplukte druif (streep door) voor een wijnorder die gelijk aan of lager is dan die som.',
-  score: '2 ★ per wijnorder.',
   init: () => ({ g: Array(6).fill(0), o: [false, false, false] }),
   view(c) {
     const s = c.sheet;
@@ -195,7 +188,7 @@ const viticulture: Realm<VitiS> = {
         'div',
         { class: 'rr-viti-grapes' },
         s.g.map((state, i) =>
-          slot([h('span', { class: 'rr-grape' }, pips(i + 1)), gainEl({ [VITI_RES[i] as Res]: 1 })], {
+          slot([h('span', { class: 'rr-grape' }, face(i + 1)), gainIcons({ [VITI_RES[i] as Res]: 1 })], {
             cls: `grape g${state}`,
             on: state > 0,
             ok: Boolean(c.die && c.open && state === 0 && c.die.value === i + 1),
@@ -213,7 +206,7 @@ const viticulture: Realm<VitiS> = {
         'div',
         { class: 'rr-viti-orders' },
         VITI_ORDERS.map((order, j) =>
-          slot([h('b', null, String(order)), starEl()], {
+          slot([h('b', null, String(order)), icon('star')], {
             cls: 'order',
             on: s.o[j],
             ok: Boolean(c.die && c.open && !s.o[j] && picked.length && c.die.value + sum(picked.map((i) => i + 1)) >= order),
@@ -238,7 +231,7 @@ const viticulture: Realm<VitiS> = {
                   c.act({ g: s.g.map((x, k) => (chosen.has(k) ? 2 : x)), o: s.o.map((x, k) => (k === j ? true : x)) });
                 });
                 const grapes = picked.map((i) => {
-                  const b = h('button', { type: 'button', class: 'rr-pick' }, pips(i + 1));
+                  const b = h('button', { type: 'button', class: 'rr-pick' }, face(i + 1));
                   b.addEventListener('click', () => {
                     if (chosen.has(i)) chosen.delete(i);
                     else chosen.add(i);
@@ -273,10 +266,7 @@ const PEND_HG = [[6], [5, 4], [3, 2, 1]];
 
 const pendulum: Realm<PendS> = {
   id: 'pendulum',
-  name: 'Pendulum',
   color: '#ae8524',
-  how: 'Óf omcirkel een achthoek met elk getal (nog geen beloning), óf zet het juiste getal in een zandloper. Is een zandloper vol, dan krijg je de inhoud van alle omcirkelde achthoeken (die blijven omcirkeld).',
-  score: 'Bij elke volle zandloper: 1 ★ per omcirkelde achthoek met een ster.',
   init: () => ({ oct: Array(5).fill(false), hg: PEND_HG.map((g) => g.map(() => false)), st: 0 }),
   view(c) {
     const s = c.sheet;
@@ -287,7 +277,7 @@ const pendulum: Realm<PendS> = {
         'div',
         { class: 'rr-pend-oct' },
         PEND_OCT.map((o, i) =>
-          slot(o === 'star' ? starEl() : gainEl(o), {
+          slot(o === 'star' ? icon('star') : gainIcons(o), {
             cls: 'oct',
             on: s.oct[i],
             ok: Boolean(c.die && c.open && !s.oct[i]),
@@ -307,7 +297,7 @@ const pendulum: Realm<PendS> = {
             'div',
             { class: `rr-hg${s.hg[g]?.every(Boolean) ? ' full' : ''}` },
             nums.map((n, k) =>
-              slot(pips(n), {
+              slot(face(n), {
                 on: s.hg[g]?.[k],
                 ok: Boolean(c.die && c.open && !s.hg[g]?.[k] && c.die.value === n),
                 onclick: () => {
@@ -369,10 +359,7 @@ function castleOk(s: CastleS, castle: number, col: number, row: number, v: numbe
 
 const castles: Realm<CastleS> = {
   id: 'castles',
-  name: 'Between Two Castles',
   color: '#2f6b55',
-  how: 'Vul van onder naar boven; elk getal is lager dan het getal eronder (een poort telt als gevuld). Een volle kolom geeft de hulpbron erboven.',
-  score: '1 ★ per volle rij (elk kasteel heeft 3 rijen).',
   init: () => ({ v: {} }),
   view(c) {
     const s = c.sheet;
@@ -383,14 +370,14 @@ const castles: Realm<CastleS> = {
         h(
           'div',
           { class: 'rr-castle', style: `--cols:${cols.length}` },
-          cols.map((col, co) => h('span', { class: 'rr-castle-gain', style: `grid-column:${co + 1};grid-row:1` }, gainEl(col.gain))),
+          cols.map((col, co) => h('span', { class: 'rr-castle-gain', style: `grid-column:${co + 1};grid-row:1` }, gainIcons(col.gain))),
           cols.flatMap((col, co) =>
             [0, 1, 2].map((row) => {
               const style = `grid-column:${co + 1};grid-row:${4 - row + 1}`;
               if (row === 0 && col.door) return h('span', { class: 'rr-door', style }, '');
               if (!col.rows.includes(row)) return h('span', { class: 'rr-castle-empty', style });
               const val = s.v[ck(ci, co, row)];
-              const el = slot(val != null ? pips(val) : null, {
+              const el = slot(val != null ? ink(val) : null, {
                 on: val != null,
                 ok: Boolean(c.die && c.open && !castleOk(s, ci, co, row, c.die.value)),
                 onclick: () => {
@@ -436,10 +423,7 @@ const CHARTER_RES: Res[] = ['pumpkin', 'pumpkin', 'heart', 'heart', 'coin', 'coi
 
 const charterstone: Realm<CharterS> = {
   id: 'charterstone',
-  name: 'Charterstone',
   color: '#7a7d3c',
-  how: 'Óf bouw het gebouw met jouw getal (hulpbron erbij) en noteer de ándere gegooide steen op de krat eronder — die steen blijft gewoon beschikbaar — óf vink alle kratten aan met jouw getal.',
-  score: '1 ★ per aangevinkte krat.',
   init: () => ({ b: Array(6).fill(false), crate: Array(6).fill(null), m: Array(6).fill(false) }),
   view(c) {
     const s = c.sheet;
@@ -452,7 +436,7 @@ const charterstone: Realm<CharterS> = {
         h(
           'div',
           { class: 'rr-charter-col' },
-          slot([h('span', { class: 'rr-house' }, pips(i + 1)), gainEl({ [CHARTER_RES[i] as Res]: 1 })], {
+          slot([h('span', { class: 'rr-house' }, face(i + 1)), gainIcons({ [CHARTER_RES[i] as Res]: 1 })], {
             cls: 'house',
             on: built,
             ok: Boolean(c.die && c.open && !built && v === i + 1),
@@ -476,7 +460,7 @@ const charterstone: Realm<CharterS> = {
             },
           }),
           h('span', { class: 'rr-arrow' }, '↓'),
-          slot(s.crate[i] != null ? pips(s.crate[i] as number) : null, {
+          slot(s.crate[i] != null ? ink(s.crate[i] as number) : null, {
             cls: 'crate',
             on: s.m[i],
             pre: s.crate[i] != null && !s.m[i],
@@ -516,10 +500,7 @@ function cityOk(s: CitiesS, i: number, v: number): boolean {
 
 const cities: Realm<CitiesS> = {
   id: 'cities',
-  name: 'Between Two Cities',
   color: '#5b3f8c',
-  how: 'Vul een vakje. Gelijke getallen mogen niet naast elkaar (boven/onder/links/rechts). Een volle rij of kolom geeft hulpbronnen.',
-  score: '★ gelijk aan de laagste score van de andere 2 rijken, maar niet meer dan het aantal gevulde vakjes hier.',
   init: () => ({ v: Array(9).fill(null) }),
   view(c) {
     const s = c.sheet;
@@ -527,7 +508,7 @@ const cities: Realm<CitiesS> = {
       'div',
       { class: 'rr-cities' },
       s.v.map((val, i) =>
-        slot(val != null ? pips(val) : null, {
+        slot(val != null ? ink(val) : null, {
           on: val != null,
           ok: Boolean(c.die && c.open && cityOk(s, i, c.die.value)),
           onclick: () => {
@@ -548,8 +529,8 @@ const cities: Realm<CitiesS> = {
           },
         }),
       ),
-      CITY_ROW.map((g, r) => h('span', { class: 'rr-city-gain row', style: `grid-row:${r + 1};grid-column:4` }, gainEl(g))),
-      CITY_COL.map((g, col) => h('span', { class: 'rr-city-gain col', style: `grid-row:4;grid-column:${col + 1}` }, gainEl(g))),
+      CITY_ROW.map((g, r) => h('span', { class: 'rr-city-gain row', style: `grid-row:${r + 1};grid-column:4` }, gainIcons(g))),
+      CITY_COL.map((g, col) => h('span', { class: 'rr-city-gain col', style: `grid-row:4;grid-column:${col + 1}` }, gainIcons(g))),
     );
   },
   stars: (s, info) => cap(Math.min(Math.min(...info.others), s.v.filter((x) => x != null).length)),
@@ -623,10 +604,7 @@ function shapePreview(n: number): HTMLElement {
 
 const tapestry: Realm<TapS> = {
   id: 'tapestry',
-  name: 'Tapestry',
   color: '#9a6a2e',
-  how: 'Leg de vorm van jouw getal (draaien en spiegelen mag, elke vorm zo vaak je wilt). Niet over gevulde of bruine vakjes. Een vol groot vak geeft de hulpbron erin.',
-  score: '1 ★ per volle grote rij en kolom (6 in totaal).',
   init: () => ({ f: Array(36).fill(false), big: Array(9).fill(false) }),
   view(c) {
     const s = c.sheet;
@@ -640,7 +618,7 @@ const tapestry: Realm<TapS> = {
       s.f.map((_, i) => {
         const b = Math.floor(Math.floor(i / 6) / 2) * 3 + Math.floor((i % 6) / 2);
         const isTop = bigCells(b)[0] === i;
-        return slot(isTop ? h('span', { class: 'rr-tap-res' }, RES_ICON[TAP_RES[b] as Res]) : null, {
+        return slot(isTop ? h('span', { class: 'rr-tap-res' }, icon(TAP_RES[b] as Res)) : null, {
           cls: `t${TAP_BROWN.has(i) ? ' brown' : ''}${sel.includes(i) ? ' sel' : ''}${s.big[b] ? ' bigdone' : ''} b${b % 2}`,
           on: s.f[i],
           ok: Boolean(die && c.open && !tapFull(s, i) && !sel.includes(i)),
@@ -700,7 +678,7 @@ const tapestry: Realm<TapS> = {
                 )
               : null,
           )
-        : h('p', { class: 'rr-hint rr-shapes' }, [1, 2, 3, 4, 5, 6].map((n) => h('span', null, pips(n), shapePreview(n)))),
+        : h('p', { class: 'rr-hint rr-shapes' }, [1, 2, 3, 4, 5, 6].map((n) => h('span', null, face(n), shapePreview(n)))),
     );
   },
   stars(s) {
@@ -726,10 +704,7 @@ const LS_RES: Res[] = ['pumpkin', 'heart'];
 
 const littlescythe: Realm<LsS> = {
   id: 'littlescythe',
-  name: 'My Little Scythe',
   color: '#8a4a63',
-  how: 'Vink een zeshoek met jouw getal aan en krijg de pompoen (links) of het hartje (rechts). Heb je hetzelfde getal in beide bloemen, dan krijg je een munt.',
-  score: '2 ★ per soort hulpbron waarvan je deze ronde er minstens 6 verdiende (in alle rijken).',
   init: () => ({ m: [Array(6).fill(false), Array(6).fill(false)] }),
   view(c) {
     const s = c.sheet;
@@ -740,9 +715,9 @@ const littlescythe: Realm<LsS> = {
         h(
           'div',
           { class: 'rr-flower' },
-          h('span', { class: 'rr-flower-mid' }, RES_ICON[LS_RES[f] as Res]),
+          h('span', { class: 'rr-flower-mid' }, icon(LS_RES[f] as Res)),
           flower.map((on, n) =>
-            slot(pips(n + 1), {
+            slot(face(n + 1), {
               cls: `hex h${n + 1}`,
               on,
               ok: Boolean(c.die && c.open && !on && c.die.value === n + 1),
@@ -779,10 +754,7 @@ const BIRDS: { span: number; rew: (Gain | 'star')[] }[] = [
 
 const wingspan: Realm<WingS> = {
   id: 'wingspan',
-  name: 'Wingspan',
   color: '#2f5a96',
-  how: 'Vul een vakje met elk getal (van links naar rechts per vogel) en krijg wat eronder staat.',
-  score: 'De ★ onder het laatste vakje, plus 1 ★ per volle vogel met precies zijn vleugelspanwijdte als som.',
   init: () => ({ v: BIRDS.map(() => [null, null, null]) }),
   view(c) {
     const s = c.sheet;
@@ -802,7 +774,7 @@ const wingspan: Realm<WingS> = {
             'div',
             { class: 'rr-bird-slots' },
             bird.rew.map((rew, k) =>
-              slot([vals[k] != null ? pips(vals[k] as number) : null, h('span', { class: 'rr-under' }, rew === 'star' ? starEl() : gainEl(rew))], {
+              slot([vals[k] != null ? ink(vals[k] as number) : null, h('span', { class: 'rr-under' }, rew === 'star' ? icon('star') : gainIcons(rew))], {
                 on: vals[k] != null,
                 ok: Boolean(c.die && c.open && k === next),
                 onclick: () => {
@@ -841,10 +813,7 @@ const euReward = (total: number): Gain | 'star' => (total <= 3 ? { coin: 1 } : t
 
 const euphoria: Realm<EuS> = {
   id: 'euphoria',
-  name: 'Euphoria',
   color: '#d0562a',
-  how: 'Vink jouw getal aan in een van de twee vakken en krijg de beloning bij de som van dat vak: 1–3 munt, 4–10 ster, 11+ pompoen + hartje. Gooi je dubbel, dan mag je dat getal met één steen in beide vakken aanvinken.',
-  score: '1 ★ als de som na het aanvinken 4–10 is (max. 6).',
   init: () => ({ m: [Array(6).fill(false), Array(6).fill(false)], st: 0 }),
   view(c) {
     const s = c.sheet;
@@ -872,7 +841,7 @@ const euphoria: Realm<EuS> = {
             'div',
             { class: 'rr-eu-area' },
             area.map((on, n) =>
-              slot(pips(n + 1), {
+              slot(face(n + 1), {
                 on,
                 ok: Boolean(c.die && c.open && !on && c.die.value === n + 1),
                 onclick: () => {
@@ -896,9 +865,9 @@ const euphoria: Realm<EuS> = {
       h(
         'div',
         { class: 'rr-eu-legend' },
-        h('span', null, '1–3 ', gainEl({ coin: 1 })),
-        h('span', null, '4–10 ', starEl()),
-        h('span', null, '11+ ', gainEl({ pumpkin: 1, heart: 1 })),
+        h('span', null, '1–3 ', gainIcons({ coin: 1 })),
+        h('span', null, '4–10 ', icon('star')),
+        h('span', null, '11+ ', gainIcons({ pumpkin: 1, heart: 1 })),
       ),
     );
   },
@@ -932,10 +901,7 @@ const SCY_BOT: { n: number; cost: Gain }[] = [
 
 const scythe: Realm<ScyS> = {
   id: 'scythe',
-  name: 'Scythe',
   color: '#3b3b3b',
-  how: 'Vink een getal aan. Boven geeft een hulpbron; onder kost een hulpbron en geeft een ster. Vink je boven aan, dan mag je meteen ook het getal eronder betalen en aanvinken.',
-  score: '1 ★ per aangevinkt getal in de onderste rij.',
   init: () => ({ top: Array(6).fill(false), bot: Array(6).fill(false) }),
   view(c) {
     const s = c.sheet;
@@ -945,7 +911,7 @@ const scythe: Realm<ScyS> = {
       'div',
       { class: 'rr-scy' },
       SCY_TOP.map((t, i) =>
-        slot([gainEl(t.gain), pips(t.n)], {
+        slot([gainIcons(t.gain), face(t.n)], {
           cls: 'top',
           on: s.top[i],
           ok: Boolean(c.die && c.open && !s.top[i] && c.die.value === t.n),
@@ -957,10 +923,10 @@ const scythe: Realm<ScyS> = {
             const b = SCY_BOT[i] as { n: number; cost: Gain };
             const onlyTop = (): void => c.act({ ...s, top: s.top.map((x, k) => (k === i ? true : x)) }, t.gain);
             if (s.bot[i] || !afford(b.cost, t.gain)) return onlyTop();
-            c.choose('Ook onder aanvinken?', `Betaal ${gainText(b.cost)} om de ${b.n} eronder aan te vinken (+1 ★).`, [
+            c.choose('Ook onder aanvinken?', `Betaal ${costText(b.cost)} om de ${b.n} eronder aan te vinken (+1 ster).`, [
               { label: 'Alleen boven', run: onlyTop },
               {
-                label: `Ook onder (−${gainText(b.cost)})`,
+                label: `Ook onder (−${costText(b.cost)})`,
                 primary: true,
                 run: () =>
                   c.act({ top: s.top.map((x, k) => (k === i ? true : x)), bot: s.bot.map((x, k) => (k === i ? true : x)) }, t.gain, { cost: b.cost }),
@@ -970,7 +936,7 @@ const scythe: Realm<ScyS> = {
         }),
       ),
       SCY_BOT.map((b, i) =>
-        slot([pips(b.n), h('span', { class: 'rr-cost' }, `−${gainText(b.cost)}`), starEl()], {
+        slot([face(b.n), h('span', { class: 'rr-cost' }, '−', gainIcons(b.cost)), icon('star')], {
           cls: 'bot',
           on: s.bot[i],
           ok: Boolean(c.die && c.open && !s.bot[i] && c.die.value === b.n && afford(b.cost)),
@@ -979,7 +945,7 @@ const scythe: Realm<ScyS> = {
             if (v == null) return;
             if (s.bot[i]) return c.fail('Al aangevinkt');
             if (v !== b.n) return c.fail(`Hiervoor heb je een ${b.n} nodig`);
-            if (!afford(b.cost)) return c.fail(`Daarvoor heb je ${gainText(b.cost)} nodig`);
+            if (!afford(b.cost)) return c.fail(`Daarvoor heb je ${costText(b.cost)} nodig`);
             c.act({ ...s, bot: s.bot.map((x, k) => (k === i ? true : x)) }, {}, { cost: b.cost });
           },
         }),

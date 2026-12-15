@@ -29,6 +29,8 @@ import {
   type RoundState,
 } from './model';
 import { REALMS, realmById, type Choice, type Ctx } from './realms';
+import { gainIcons, icon } from './icons';
+import { realmText, rich } from './texts';
 import './rolling-realms.css';
 
 /**
@@ -251,7 +253,7 @@ function roll(values: [number, number]): void {
 function skipDie(die: Die): void {
   choose(`Steen ${die.value} kan nergens`, 'Neem in plaats daarvan een hulpbron naar keuze.', [
     ...RES.map((k) => ({
-      label: RES_ICON[k],
+      label: icon(k, 'big'),
       run: () => {
         const cur = state?.cur;
         if (!cur) return;
@@ -333,7 +335,7 @@ function spendMenu(cur: RoundState): void {
   };
 
   openDialog('Hulpbronnen gebruiken', (close) => {
-    const opt = (label: string, sub: string, ok: boolean, run: () => void): HTMLElement =>
+    const opt = (label: (string | HTMLElement)[], sub: string, ok: boolean, run: () => void): HTMLElement =>
       h(
         'button',
         {
@@ -355,13 +357,13 @@ function spendMenu(cur: RoundState): void {
     const pair = Boolean(rolled && rolled[0] === rolled[1]);
     const seven = Boolean(rolled && rolled[0] + rolled[1] === 7);
     return [
-      h('p', { class: 'muted' }, `Je hebt ${RES.map((k) => `${cur.res[k]} ${RES_ICON[k]}`).join(' · ')}`),
+      h('p', { class: 'muted rr-have' }, 'Je hebt ', RES.map((k) => h('span', null, String(cur.res[k]), icon(k)))),
       h(
         'div',
         { class: 'rr-spends' },
-        opt('🎃🎃 −1', dieTxt, Boolean(die && P >= 2 && die.value > 1), () => die && adjust(die, -1, false, { pumpkin: 2 })),
-        opt('🎃🎃 +1', dieTxt, Boolean(die && P >= 2 && die.value < 6), () => die && adjust(die, +1, false, { pumpkin: 2 })),
-        opt('🎃🎃🎃 ±1 / 0', `${dieTxt} · mag in een al gebruikt rijk`, Boolean(die && P >= 3), () => {
+        opt([gainIcons({ pumpkin: 2 }), ' −1'], dieTxt, Boolean(die && P >= 2 && die.value > 1), () => die && adjust(die, -1, false, { pumpkin: 2 })),
+        opt([gainIcons({ pumpkin: 2 }), ' +1'], dieTxt, Boolean(die && P >= 2 && die.value < 6), () => die && adjust(die, +1, false, { pumpkin: 2 })),
+        opt([gainIcons({ pumpkin: 3 }), ' ±1 / 0'], `${dieTxt} · mag in een al gebruikt rijk`, Boolean(die && P >= 3), () => {
           if (!die) return;
           choose('3 pompoenen', 'Pas de steen aan (of niet). Hij mag daarna ook in een rijk dat je deze beurt al gebruikte.', [
             ...(die.value > 1 ? [{ label: `−1 (→ ${die.value - 1})`, run: () => adjust(die, -1, true, { pumpkin: 3 }) }] : []),
@@ -369,21 +371,21 @@ function spendMenu(cur: RoundState): void {
             ...(die.value < 6 ? [{ label: `+1 (→ ${die.value + 1})`, run: () => adjust(die, +1, true, { pumpkin: 3 }) }] : []),
           ]);
         }),
-        opt('❤️❤️ dubbel', pair && rolled ? `extra ${rolled[0]}` : 'alleen bij dubbel gegooid', pair && H >= 2, () => rolled && addDie(rolled[0], { heart: 2 })),
-        opt('❤️❤️❤️ kopie', 'extra steen gelijk aan een gegooide', Boolean(rolled && H >= 3), () => {
+        opt([gainIcons({ heart: 2 }), ' dubbel'], pair && rolled ? `extra ${rolled[0]}` : 'alleen bij dubbel gegooid', pair && H >= 2, () => rolled && addDie(rolled[0], { heart: 2 })),
+        opt([gainIcons({ heart: 3 }), ' kopie'], 'extra steen gelijk aan een gegooide', Boolean(rolled && H >= 3), () => {
           if (!rolled) return;
           if (rolled[0] === rolled[1]) return addDie(rolled[0], { heart: 3 });
           choose('3 hartjes', 'Welke steen kopieer je?', rolled.map((v) => ({ label: String(v), run: () => addDie(v, { heart: 3 }) })));
         }),
-        opt('🪙🪙 som 7', seven ? 'extra steen gelijk aan een gegooide' : 'alleen als de worp 7 is', seven && C >= 2, () => {
+        opt([gainIcons({ coin: 2 }), ' som 7'], seven ? 'extra steen gelijk aan een gegooide' : 'alleen als de worp 7 is', seven && C >= 2, () => {
           if (!rolled) return;
           choose('2 munten', 'Welke steen kopieer je?', rolled.map((v) => ({ label: String(v), run: () => addDie(v, { coin: 2 }) })));
         }),
-        opt('X 🪙', 'extra steen met waarde X', Boolean(rolled && C >= 1), () =>
+        opt(['X ', gainIcons({ coin: 1 })], 'extra steen met waarde X', Boolean(rolled && C >= 1), () =>
           choose(
             'Munten',
             'Kies de waarde; die kost evenveel munten.',
-            [1, 2, 3, 4, 5, 6].filter((v) => v <= C).map((v) => ({ label: `${v} (−${v} 🪙)`, run: () => addDie(v, { coin: v }) })),
+            [1, 2, 3, 4, 5, 6].filter((v) => v <= C).map((v) => ({ label: `${v} (−${v} munt${v > 1 ? 'en' : ''})`, run: () => addDie(v, { coin: v }) })),
           ),
         ),
       ),
@@ -485,7 +487,7 @@ function pickView(s: RrState): HTMLElement {
               disabled: s.used.includes(r.id),
               onclick: () => toggle(r.id),
             },
-            h('b', null, r.name),
+            h('b', null, realmText(r.id).name),
             s.used.includes(r.id) ? h('small', null, 'al gespeeld') : null,
           ),
         ),
@@ -581,7 +583,7 @@ function resBar(cur: RoundState): HTMLElement {
       h(
         'span',
         { class: 'rr-res-item', title: `${cur.gained[k]} van ${RES_CAP[k]} verdiend deze ronde` },
-        h('span', { class: 'rr-res-icon' }, RES_ICON[k]),
+        icon(k, 'rr-res-icon'),
         h('b', null, String(cur.res[k])),
         h('small', null, `${cur.gained[k]}/${RES_CAP[k]}`),
       ),
@@ -607,17 +609,20 @@ function playView(s: RrState, cur: RoundState): HTMLElement {
       dialog: openDialog,
       redraw: render,
     };
+    const t = realmText(id);
+    const n = stars[id] ?? 0;
     return h(
       'section',
       { class: `rr-card${die && open ? ' can' : ''}${cur.activated.includes(id) ? ' done' : ''}`, style: `--c:${realm.color}` },
-      h(
-        'header',
-        null,
-        h('h2', null, realm.name),
-        h('span', { class: 'rr-card-stars', 'aria-label': `${stars[id] ?? 0} sterren` }, [0, 1, 2, 3, 4, 5].map((k) => h('i', { class: k < (stars[id] ?? 0) ? 'on' : '' }, '★'))),
-      ),
-      h('details', { class: 'rr-how' }, h('summary', null, realm.score), h('p', null, realm.how)),
+      h('h2', null, t.name),
+      h('p', { class: 'rr-rule' }, rich(t.rule)),
       h('div', { class: 'rr-card-body' }, realm.view(ctx)),
+      h('p', { class: 'rr-score' }, rich(t.score)),
+      h(
+        'div',
+        { class: 'rr-track', role: 'img', 'aria-label': `${n} van 6 sterren` },
+        [0, 1, 2, 3, 4, 5].map((k) => icon(k < n ? 'star' : 'star-outline', k < n ? 'on' : '')),
+      ),
     );
   });
   return h(
