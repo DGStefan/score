@@ -1,0 +1,921 @@
+/* Fleet — eigen tekeningen als achtergrond, vakjes als laag erover (alles in % / cqw; 1cqw ≈ 20px tekening) */
+
+.wrap.fl-wide {
+  max-width: 1500px;
+}
+
+.fl {
+  --ink: #1f4fa8;
+  --wood: #3b2f22;
+  --shrimp: #6f9a3e;
+  --cod: #44599c;
+  --lobster: #d0562a;
+  --swordfish: #55575c;
+  --oyster: #8a5aa0;
+}
+
+.fl .topbar h1 .muted {
+  font-weight: 400;
+}
+
+.fl-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fl-pill.total {
+  background: #1f5d7a;
+  color: #fff;
+}
+
+.fl-tabs {
+  margin-bottom: 12px;
+}
+
+.fl-boards {
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 599px) {
+  .fl-boards {
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding: 0 16px 6px;
+  }
+
+  .fl-board {
+    width: 720px;
+  }
+}
+
+.fl.tab-vloot .fl-board.harbor,
+.fl.tab-haven .fl-board.fleet {
+  display: none;
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .fl-boards {
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .fl-boards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fl-board {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .fl.tab-vloot .fl-board.harbor,
+  .fl.tab-haven .fl-board.fleet {
+    display: block;
+  }
+}
+
+@media (min-width: 1100px) {
+  .fl-tabs {
+    display: none;
+  }
+
+  .fl-boards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fl.tab-vloot .fl-board.harbor,
+  .fl.tab-haven .fl-board.fleet {
+    display: block;
+  }
+}
+
+.fl-board {
+  position: relative;
+  container-type: inline-size;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  user-select: none;
+  -webkit-user-select: none;
+  color: #2a2116;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+}
+
+.fl-board img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fl-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.fl-layer button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  box-shadow: none;
+}
+
+.fl-layer > * {
+  position: absolute;
+}
+
+.fl-shake {
+  animation: fl-shake 0.35s;
+}
+
+@keyframes fl-shake {
+  25% { translate: -0.4cqw 0; }
+  75% { translate: 0.4cqw 0; }
+}
+
+/* ---------- Kolommen met vakjes ---------- */
+.fl-panel {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4cqw;
+  padding: 0.6cqw 0.7cqw !important;
+  border-radius: 1cqw !important;
+  text-align: left;
+}
+
+.fl-panel:active {
+  background: rgb(255 255 255 / 0.25) !important;
+}
+
+.fl-head {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.7cqw;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.fl-cells {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.fl-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  min-height: 0;
+}
+
+.fl-cell i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  border: 0.22cqw solid var(--wood);
+  border-radius: 0.35cqw;
+  background: rgb(255 255 255 / 0.9);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 1.15cqw;
+  line-height: 1;
+}
+
+.fl-cell.act i {
+  border-radius: 50%;
+}
+
+.fl-cell small {
+  font-size: 1.35cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Ingevuld: blauwe stiftstreep */
+.fl-cell.on i {
+  color: transparent;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%),
+    #fff6d8;
+}
+
+.fl-cell.on small {
+  opacity: 0.55;
+}
+
+.fl-cell.next i {
+  box-shadow: 0 0 0 0.35cqw #f2b632;
+}
+
+/* Doorgestreept door kapitein Ruth (solo) */
+.fl-cell.x i {
+  background: linear-gradient(-45deg, transparent 44%, #c8442f 44% 56%, transparent 56%), rgb(255 255 255 / 0.6);
+  color: transparent;
+}
+
+.fl-cell.x small {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* ---------- Vergunningen ---------- */
+.fl-lic {
+  display: grid;
+  place-items: center;
+  padding: 0.6cqw 1cqw;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.fl-lic.got {
+  opacity: 1;
+}
+
+.fl-lic.cur::after {
+  content: '';
+  position: absolute;
+  inset: -0.3cqw;
+  border: 0.35cqw solid var(--ink);
+  border-radius: 1.4cqw;
+  transform: rotate(-1deg);
+  pointer-events: none;
+}
+
+.fl-lic-lv {
+  position: absolute;
+  top: 0.2cqw;
+  left: 0.4cqw;
+  display: grid;
+  place-items: center;
+  width: 2cqw;
+  height: 2cqw;
+  border: 0.2cqw solid var(--wood);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.1cqw;
+  font-weight: 900;
+}
+
+.fl-lic.got .fl-lic-lv {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.fl-lic-plus {
+  position: absolute;
+  top: -1.4cqw;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2cqw;
+  padding: 0.1cqw 0.7cqw;
+  border-radius: 0.6cqw;
+  background: #fff6d8;
+  box-shadow: 0 0 0 0.15cqw #b58a3a;
+  font-size: 1.2cqw;
+  font-weight: 900;
+}
+
+.fl-lic-text {
+  font-size: 1.35cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fl-vp {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.6cqw;
+  color: var(--ink);
+}
+
+.fl-lic .fl-vp {
+  position: absolute;
+  bottom: 0.2cqw;
+  right: 0.8cqw;
+}
+
+/* ---------- Boten ---------- */
+.fl-boat {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.2cqw;
+  pointer-events: none;
+}
+
+.fl-boat:not(.on)::before,
+.fl-hboat:not(.on)::before {
+  content: '';
+  position: absolute;
+  inset: 4% 2% 18%;
+  border-radius: 1cqw;
+  background: rgb(8 30 48 / 0.45);
+}
+
+.fl-hull {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 0.3cqw;
+  margin-bottom: 0.6cqw;
+}
+
+.fl-hull.two {
+  grid-template-columns: repeat(5, auto);
+}
+
+.fl-hull i,
+.fl-fish i {
+  width: 2.1cqw;
+  height: 1.5cqw;
+  border-radius: 50%;
+  border: 0.18cqw solid #2a3a48;
+  background: #fff;
+}
+
+.fl-hull i.on,
+.fl-fish i.on {
+  background:
+    radial-gradient(circle at 35% 50%, var(--ink) 0 22%, transparent 24%),
+    linear-gradient(90deg, var(--ink) 0 100%);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 0.25cqw #fff;
+}
+
+.fl-hull i.locked {
+  opacity: 0.25;
+}
+
+.fl-boat .fl-vp,
+.fl-hboat .fl-vp {
+  padding: 0 0.6cqw;
+  border-radius: 0.5cqw;
+  background: rgb(255 255 255 / 0.85);
+  font-size: 1.3cqw;
+}
+
+.fl-boat.full .fl-hull::after,
+.fl-hboat.on.full::after {
+  content: 'vol';
+  position: absolute;
+  right: -3cqw;
+  top: 0;
+  font-size: 1.1cqw;
+  font-weight: 900;
+  color: #fff;
+}
+
+.fl-hboat {
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.4cqw;
+  width: 17cqw;
+  height: 11cqw;
+  align-content: end;
+  pointer-events: none;
+}
+
+.fl-hboat.research {
+  height: 8cqw;
+}
+
+.fl-hboat.canoe {
+  width: 17cqw;
+  height: 5cqw;
+  align-content: center;
+}
+
+.fl-hboat.barge {
+  width: 30cqw;
+  height: 9cqw;
+  align-content: center;
+}
+
+.fl-fish {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 0.3cqw;
+}
+
+.fl-fish.two {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, auto);
+}
+
+/* ---------- Haven ---------- */
+.fl-title {
+  display: grid;
+  place-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.fl-harbor .fl-cell small {
+  font-size: 1.2cqw;
+}
+
+.fl-harbor.h-club .fl-cells,
+.fl-harbor.h-research .fl-cells,
+.fl-harbor.h-inuit .fl-cells {
+  align-items: center;
+}
+
+.fl-harbor.h-club .fl-cell small,
+.fl-harbor.h-research .fl-cell small,
+.fl-harbor.h-inuit .fl-cell small {
+  display: none;
+}
+
+.fl-harbor.h-club .fl-head,
+.fl-harbor.h-research .fl-head,
+.fl-harbor.h-inuit .fl-head {
+  font-size: 1.25cqw;
+}
+
+.fl-note {
+  font-size: 0.95cqw;
+  line-height: 1.15;
+  text-align: center;
+  font-style: italic;
+}
+
+.fl-barge-banner {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 1cqw;
+  padding: 0 1cqw !important;
+}
+
+.fl-barge-banner .fl-cells {
+  flex: none;
+  flex-direction: row;
+  gap: 0.5cqw;
+}
+
+.fl-barge-banner small {
+  font-size: 1.05cqw;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.fl-crablic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8cqw 0.6cqw;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.fl-crablic.got {
+  opacity: 1;
+}
+
+.fl-crablic > b {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6cqw;
+}
+
+.fl-crablic > small {
+  font-size: 1.15cqw;
+  font-weight: 700;
+}
+
+.fl-bonus {
+  display: grid !important;
+  justify-items: center;
+  width: 100%;
+  padding: 0.4cqw !important;
+  border-radius: 0.8cqw !important;
+}
+
+.fl-bonus b {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.6cqw;
+  color: var(--ink);
+}
+
+.fl-bonus small {
+  font-size: 1.1cqw;
+  font-weight: 700;
+}
+
+.fl-bonus.on {
+  box-shadow: inset 0 0 0 0.35cqw var(--ink) !important;
+  background: rgb(31 79 168 / 0.08) !important;
+}
+
+/* ---------- Markt ---------- */
+.fl-market {
+  display: grid;
+  align-content: space-evenly;
+  padding: 0 1cqw;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.fl-market > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 0.1cqw 0.6cqw;
+  border-radius: 0.6cqw;
+  font-size: 2cqw;
+}
+
+.fl-market .fl-mhead {
+  font-size: 1.4cqw;
+  color: #6b5a40;
+}
+
+.fl-market > div.now {
+  background: rgb(31 79 168 / 0.15);
+  box-shadow: inset 0 0 0 0.25cqw var(--ink);
+}
+
+.fl-market small {
+  text-align: center;
+  font-size: 1.2cqw;
+}
+
+/* ---------- Kade ---------- */
+.fl-plaque {
+  display: grid;
+  place-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.45cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fl-building {
+  display: grid !important;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 0.3cqw 0.8cqw;
+  padding: 0.8cqw 1cqw !important;
+  border-radius: 1cqw !important;
+  text-align: left;
+}
+
+.fl-building:active {
+  background: rgb(255 255 255 / 0.25) !important;
+}
+
+.fl-bcells {
+  grid-row: span 2;
+}
+
+.fl-bcells .fl-cells {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.4cqw;
+}
+
+.fl-btext {
+  grid-column: 2;
+  font-size: 1.3cqw;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.fl-building .fl-vp {
+  grid-column: 2;
+  font-size: 1.45cqw;
+}
+
+.fl-building.done {
+  box-shadow: inset 0 0 0 0.3cqw #1a7a3a !important;
+}
+
+.fl-hexes {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
+  gap: 0.25cqw;
+}
+
+.fl-hex {
+  display: grid !important;
+  place-items: center;
+  width: 2.6cqw;
+  height: 2.3cqw;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: rgb(255 255 255 / 0.85) !important;
+  font-size: 0.95cqw !important;
+  font-weight: 900;
+}
+
+.fl-hex.on {
+  color: #fff !important;
+}
+
+.fl-hex.t-shrimp.on { background: var(--shrimp) !important; }
+.fl-hex.t-cod.on { background: var(--cod) !important; }
+.fl-hex.t-lobster.on { background: var(--lobster) !important; }
+.fl-hex.t-swordfish.on { background: var(--swordfish) !important; }
+.fl-hex.t-oyster.on { background: var(--oyster) !important; }
+
+.fl-salvage {
+  position: absolute;
+  right: 0.8cqw;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 0.1cqw;
+}
+
+.fl-salvage button {
+  font-size: 1.5cqw !important;
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.fl-salvage button.on {
+  opacity: 1;
+  filter: none;
+}
+
+/* ---------- Muntenrij en telling op de kade ---------- */
+.fl-cointrack {
+  display: grid;
+  align-content: space-between;
+  padding: 0.2cqw 0.4cqw;
+}
+
+.fl-cointitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4cqw;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6cqw;
+}
+
+.fl-ccrow {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 0.35cqw;
+}
+
+.fl-cc {
+  display: grid;
+  place-items: center;
+  height: 2.3cqw;
+  border: 0.18cqw solid #6b5a40;
+  border-radius: 0.35cqw;
+  background: rgb(255 255 255 / 0.85);
+  font-size: 0.95cqw;
+  font-weight: 800;
+  color: #6b5a40;
+}
+
+.fl-cc.star {
+  border-radius: 50%;
+  font-size: 1.2cqw;
+}
+
+.fl-cc.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.fl-cc.next {
+  box-shadow: 0 0 0 0.3cqw #f2b632;
+}
+
+.fl-cc.x {
+  background: linear-gradient(-45deg, transparent 44%, #c8442f 44% 56%, transparent 56%), rgb(255 255 255 / 0.6);
+}
+
+.fl-kade {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1cqw;
+  padding: 0.4cqw;
+}
+
+.fl-rounds {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6cqw;
+}
+
+.fl-rounds small {
+  margin-left: auto;
+  font-family: system-ui, sans-serif;
+  font-size: 1.1cqw;
+}
+
+.fl-round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3cqw;
+  height: 3cqw;
+  border: 0.22cqw solid var(--wood);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  font-family: system-ui, sans-serif;
+  font-size: 1.3cqw;
+  font-weight: 800;
+}
+
+.fl-round.fishy::after {
+  content: '🐟';
+  position: absolute;
+  bottom: -1.4cqw;
+  font-size: 1cqw;
+}
+
+.fl-round.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.fl-round.now {
+  box-shadow: 0 0 0 0.35cqw #f2b632;
+}
+
+.fl-score {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.8cqw;
+  align-items: stretch;
+  margin-top: 1cqw;
+}
+
+.fl-score > span {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 0.6cqw;
+  border-radius: 1cqw;
+  background: rgb(255 250 236 / 0.9);
+  box-shadow: inset 0 0 0 0.18cqw #b58a3a;
+}
+
+.fl-score small {
+  font-size: 1.15cqw;
+  font-weight: 700;
+}
+
+.fl-score b {
+  font-size: 3cqw;
+  line-height: 1.1;
+}
+
+.fl-score .total {
+  background: #1f5d7a;
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ---------- Munt-icoon ---------- */
+.fl-coins {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.fl-coin {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #f8d65f 0 45%, #e0a92a 47% 100%);
+  box-shadow: inset 0 0 0 0.08em #a87908;
+}
+
+.fl-coin + .fl-coin {
+  margin-left: -0.3em;
+}
+
+/* ---------- Acties onder het blad ---------- */
+.fl-actions {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.fl-phase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.fl-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.fl-quick button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+}
+
+.fl-quick small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.fl-quick button.done {
+  opacity: 0.55;
+}
+
+.fl-quick .fl-star {
+  border-color: #f2b632;
+  background: color-mix(in srgb, #f2b632 20%, var(--surface));
+}
+
+.fl-starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.fl-startbtn {
+  min-height: 56px;
+  font-weight: 800;
+  color: #fff;
+  border: none;
+}
+
+.fl-startbtn.t-shrimp { background: var(--shrimp, #6f9a3e); }
+.fl-startbtn.t-cod { background: var(--cod, #44599c); }
+.fl-startbtn.t-lobster { background: var(--lobster, #d0562a); }
+.fl-startbtn.t-swordfish { background: var(--swordfish, #55575c); }
+.fl-startbtn.t-oyster { background: var(--oyster, #8a5aa0); }
+
+.fl-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fl-choices button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+}
+
+.fl-choices small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.fl-dialog {
+  width: min(460px, calc(100vw - 24px));
+}
+
+.fl-building.b-salvage {
+  padding-right: 3.4cqw !important;
+}

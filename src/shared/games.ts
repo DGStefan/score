@@ -31,6 +31,15 @@ export const GAMES: readonly GameInfo[] = [
     status: 'beschikbaar',
   },
   {
+    id: 'fleet',
+    name: 'Fleet',
+    description: 'Vissersvloot op twee bladen: boten, vergunningen, haven en kade. Munten, sterren, vissen en punten worden voor je bijgehouden.',
+    icon: '⛵',
+    kind: 'dobbel',
+    color: '#1f5d7a',
+    status: 'beschikbaar',
+  },
+  {
     id: 'rolling-realms',
     name: 'Rolling Realms',
     description: '11 minispelletjes, 3 per ronde: elke worp gebruik je in twee rijken. De app controleert de regels en telt sterren en hulpbronnen.',

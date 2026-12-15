@@ -49,6 +49,11 @@ function render(): void {
     resumeSection(),
     gamesSection(playCount),
     historySection(history),
+    h(
+      'p',
+      { class: 'disclaimer' },
+      'Onofficieel hulpmiddel om scores bij te houden. Niet verbonden aan de uitgevers of makers van deze spellen; alle namen zijn eigendom van hun rechthebbenden. Je hebt het echte spel nodig om te spelen.',
+    ),
   ];
   app.replaceChildren(...parts.filter((p): p is HTMLElement => p !== null));
 }

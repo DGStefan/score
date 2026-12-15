@@ -3,6 +3,8 @@
 Webapp voor telefoon en tablet om scores van spelletjes bij te houden.
 TypeScript + Vite, geen framework en geen backend: alles wordt in `localStorage` opgeslagen.
 
+> **Disclaimer:** onofficieel hulpmiddel om scores bij te houden. Niet verbonden aan de uitgevers of makers van de spellen; alle spelnamen zijn eigendom van hun rechthebbenden. Spelregels staan in eigen woorden; tekeningen zijn eigen werk. Je hebt het echte spel nodig om te spelen.
+
 ## Aan de slag
 
 Vereist Node.js 20.19+ of 22.12+.

@@ -1709,3 +1709,12 @@ details.log ol {
   width: 100%;
   margin-top: 10px;
 }
+
+.disclaimer {
+  margin: 28px auto 8px;
+  max-width: 560px;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
