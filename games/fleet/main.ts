@@ -107,6 +107,8 @@ interface FlState extends Sheet {
   version: typeof VERSION;
   player: string;
   undo: string[];
+  /** Gewone dobbelstenen (1–6) in plaats van de Fleet-stenen: toon de vertaling op het blad. */
+  d6?: boolean;
 }
 
 const store = sessionStore<FlState>(GAME_ID, VERSION);
@@ -118,7 +120,7 @@ let tab = readJSON<'vloot' | 'haven'>(TAB_KEY, 'vloot');
 const SWIPE = matchMedia('(min-width: 600px) and (max-width: 1099px)');
 
 function sheetOf(s: FlState): Sheet {
-  const { version: _v, player: _p, undo: _u, ...sheet } = s;
+  const { version: _v, player: _p, undo: _u, d6: _d, ...sheet } = s;
   return sheet;
 }
 
@@ -133,7 +135,7 @@ function run(s: FlState, r: Result, el?: Element): void {
     return;
   }
   const undo = [...s.undo, JSON.stringify(sheetOf(s))].slice(-80);
-  state = { ...r.sheet, version: VERSION, player: s.player, undo };
+  state = { ...r.sheet, version: VERSION, player: s.player, undo, d6: s.d6 };
   store.save(state);
   render();
   if (r.messages.length) toast(r.messages.join(' · '), 3200);
@@ -142,7 +144,7 @@ function run(s: FlState, r: Result, el?: Element): void {
 function undo(): void {
   if (!state?.undo.length) return;
   const prev = JSON.parse(state.undo[state.undo.length - 1] as string) as Sheet;
-  state = { ...prev, version: VERSION, player: state.player, undo: state.undo.slice(0, -1) };
+  state = { ...prev, version: VERSION, player: state.player, undo: state.undo.slice(0, -1), d6: state.d6 };
   store.save(state);
   render();
 }
@@ -267,6 +269,23 @@ function fishRow(n: number, filled: number, cls = ''): HTMLElement {
   return h('span', { class: `fl-fish ${cls}` }, Array.from({ length: n }, (_, i) => h('i', { class: i < filled ? 'on' : '' })));
 }
 
+/** Dobbelsteenvlak (gewone steen) als vertaling. */
+const PIPS: Record<number, number[]> = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function face(n: number, town = false): HTMLElement {
+  return h(
+    'span',
+    { class: `fl-face${town ? ' town' : ''}`, role: 'img', 'aria-label': `${town ? 'stadssteen' : 'bootsteen'} ${n}` },
+    (PIPS[n] ?? []).map((p) => h('i', { style: `grid-area:${Math.ceil(p / 3)} / ${((p - 1) % 3) + 1}` })),
+  );
+}
+
+/** Vertaling gewone steen → Fleet-steen. Bootsteen: 1–5 boottypes, 6 = 3 munten. Stadssteen: 1–2 haven, 3–4 kade, 5–6 markt. */
+const BOAT_FACE: Record<BoatType, number> = { shrimp: 1, cod: 2, lobster: 3, swordfish: 4, oyster: 5 };
+const TOWN_FACES = { harbor: [1, 2], wharf: [3, 4], market: [5, 6] };
+function dieBadge(faces: number[], town: boolean, style: string): HTMLElement {
+  return h('span', { class: `fl-diebadge${town ? ' town' : ''}`, style }, faces.map((n) => face(n, town)));
+}
+
 function coin(n = 1): HTMLElement {
   return h('span', { class: 'fl-coins' }, Array.from({ length: n }, () => h('i', { class: 'fl-coin' })));
 }
@@ -332,6 +351,12 @@ function fleetBoard(s: FlState): HTMLElement {
         ),
       );
     });
+  }
+  if (s.d6) {
+    for (const t of BOAT_TYPES) {
+      const [x, , w] = SEA_RECT[t];
+      layer.append(dieBadge([BOAT_FACE[t]], false, place([x + w - 70, 150, 90, 90])));
+    }
   }
   // Kade: rondes en telling
   layer.append(
@@ -490,6 +515,11 @@ function harborBoard(s: FlState): HTMLElement {
   layer.append(h('span', { class: 'fl-title', style: place(HARBOR_TITLE) }, '⚓ Haven'));
   layer.append(h('span', { class: 'fl-title', style: place(MARKET_TITLE) }, 'Markt'));
   layer.append(h('span', { class: 'fl-title', style: place(WHARF_TITLE) }, 'Kade'));
+  if (s.d6) {
+    layer.append(dieBadge(TOWN_FACES.harbor, true, place([HARBOR_TITLE[0] + HARBOR_TITLE[2] - 30, HARBOR_TITLE[1] + 16, 170, 90])));
+    layer.append(dieBadge(TOWN_FACES.market, true, place([MARKET_TITLE[0] + MARKET_TITLE[2] - 10, MARKET_TITLE[1] + 16, 170, 90])));
+    layer.append(dieBadge(TOWN_FACES.wharf, true, place([WHARF_TITLE[0] + WHARF_TITLE[2] - 20, WHARF_TITLE[1] + 6, 170, 90])));
+  }
   // Koningskrab
   layer.append(harborPanel(s, 'kingcrab', CRAB_COL, 'Koningskrab'));
   layer.append(
@@ -499,15 +529,19 @@ function harborBoard(s: FlState): HTMLElement {
       h('b', null, 'Vergunning'),
       h('span', { class: 'fl-vp' }, `${KING_CRAB_LICENSE_VP} pt`),
       h('small', null, 'Kies één bonus:'),
-      CRAB_BONUSES.map((b) =>
-        h(
-          'button',
-          { type: 'button', class: `fl-bonus${s.crabBonus === b.id ? ' on' : ''}`, onclick: () => chooseBonus(s, b.id) },
-          h('b', null, `${b.vp} pt`),
-          h('small', null, b.per),
+      h(
+        'span',
+        { class: 'fl-bonuses' },
+        CRAB_BONUSES.map((b) =>
+          h(
+            'button',
+            { type: 'button', class: `fl-bonus${s.crabBonus === b.id ? ' on' : ''}`, onclick: () => chooseBonus(s, b.id) },
+            h('b', null, `${b.vp} pt`),
+            h('small', null, b.per),
+          ),
         ),
       ),
-      h('small', null, s.crabBonus ? `Bonus nu: ${crabBonusPoints(s)} pt (max. ${KING_CRAB_BONUS_MAX})` : `Max. ${KING_CRAB_BONUS_MAX} pt`),
+      h('small', { class: 'fl-bonusnow' }, s.crabBonus ? `Nu ${crabBonusPoints(s)} pt · max. ${KING_CRAB_BONUS_MAX}` : `Max. ${KING_CRAB_BONUS_MAX} pt`),
     ),
   );
   CRAB_BOATS.forEach((pos, k) => {
@@ -572,6 +606,21 @@ function actionsPanel(s: FlState): HTMLElement {
       { class: 'fl-phase' },
       h('b', null, `Ronde ${s.round}`),
       h('span', { class: 'muted' }, fishing ? 'Boten · inkomen · vissen · stad' : 'Boten · inkomen · stad'),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn-ghost fl-d6toggle',
+          onclick: () => {
+            if (!state) return;
+            state = { ...state, d6: !state.d6 };
+            writeJSON(`spel:${GAME_ID}:d6`, state.d6);
+            store.save(state);
+            render();
+          },
+        },
+        s.d6 ? '🎲 Gewone stenen · wissel' : '🎲 Fleet-stenen · wissel',
+      ),
     ),
     h(
       'div',
@@ -582,7 +631,7 @@ function actionsPanel(s: FlState): HTMLElement {
         : null,
       h('button', { type: 'button', onclick: () => run(s, market(s)) }, h('b', null, `🏪 Markt +${marketAmount(s)}`), h('small', null, `${totalFish(s)} vissen`)),
       h('button', { type: 'button', onclick: () => run(s, dieAsCoin(s)) }, h('b', null, `🎲 Steen = +${dieCoinAmount(s)}`), h('small', null, 'steen als munt')),
-      h('button', { type: 'button', onclick: () => run(s, threeCoins(s)) }, h('b', null, '🪙 3 munten'), h('small', null, 'bootsteen')),
+      h('button', { type: 'button', onclick: () => run(s, threeCoins(s)) }, h('b', null, s.d6 ? face(6) : null, ' 3 munten'), h('small', null, s.d6 ? 'bootsteen 6' : 'bootsteen')),
       s.stars
         ? h(
             'button',
@@ -634,11 +683,35 @@ function setupView(): HTMLElement {
       player = (e.target as HTMLInputElement).value;
     },
   });
+  let d6 = readJSON<boolean>(`spel:${GAME_ID}:d6`, false);
+  const diceSeg = h(
+    'div',
+    { class: 'segmented' },
+    ([
+      [false, 'Fleet-stenen'],
+      [true, 'Gewone stenen (1–6)'],
+    ] as [boolean, string][]).map(([v, label]) =>
+      h(
+        'label',
+        null,
+        h('input', {
+          type: 'radio',
+          name: 'fl-d6',
+          checked: d6 === v,
+          onchange: () => {
+            d6 = v;
+            writeJSON(`spel:${GAME_ID}:d6`, v);
+          },
+        }),
+        label,
+      ),
+    ),
+  );
   const start = (t: BoatType): void => {
     const name = player.trim();
     writeJSON(LAST_KEY, name);
     if (name) rememberPlayers([name]);
-    state = { ...startWith(emptySheet(), t), version: VERSION, player: name, undo: [] };
+    state = { ...startWith(emptySheet(), t), version: VERSION, player: name, undo: [], d6 };
     store.save(state);
     render();
   };
@@ -656,6 +729,12 @@ function setupView(): HTMLElement {
         h('span', null, 'Wie ben je?'),
         nameInput,
         h('div', { class: 'chips' }, getRecentPlayers().map((name) => h('button', { type: 'button', class: 'chip', onclick: () => ((player = name), (nameInput.value = name)) }, name))),
+      ),
+      h('label', { class: 'field' }, h('span', null, 'Dobbelstenen'), diceSeg),
+      h(
+        'p',
+        { class: 'muted' },
+        'Gewone stenen: gebruik twee kleuren. Bootsteen 1 garnaal · 2 kabeljauw · 3 kreeft · 4 zwaardvis · 5 oester · 6 = 3 munten. Stadssteen 1–2 haven · 3–4 kade · 5–6 markt. Op het blad staat het steenvlak erbij.',
       ),
       h('p', null, h('b', null, 'Startbonus: '), 'gooi 1 bootsteen (3 munten = opnieuw) en tik het type aan.'),
       h(
